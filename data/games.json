@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-06T21:51:01.513243+00:00",
+  "updated": "2026-12-03T18:32:14.699677+00:00",
   "timezone": "Europe/Stockholm",
   "games": [
     {
@@ -219,6 +219,18 @@
       "url": "https://www.profixio.com/app/leagueid27812/match/32731016"
     },
     {
+      "id": "pro-mce-32731274",
+      "team": "du19vinrod",
+      "teamDisplay": "DU19 VR",
+      "teamFull": "DU19 Vinröd",
+      "teamColor": "#550f38",
+      "game": "Duvbo Röd - Central Vinröd",
+      "location": "Liljeholmshallen, Liljeholmshallen",
+      "start": "2026-12-14T18:45:00+01:00",
+      "end": "2026-12-14T20:15:00+01:00",
+      "url": "https://www.profixio.com/app/leagueid27811/match/32731274"
+    },
+    {
       "id": "pro-mce-32731458",
       "team": "du19vinrod",
       "teamDisplay": "DU19 VR",
@@ -253,18 +265,6 @@
       "start": "2026-12-20T13:45:00+01:00",
       "end": "2026-12-20T15:15:00+01:00",
       "url": "https://www.profixio.com/app/leagueid27812/match/32731407"
-    },
-    {
-      "id": "pro-mce-32731274",
-      "team": "du19vinrod",
-      "teamDisplay": "DU19 VR",
-      "teamFull": "DU19 Vinröd",
-      "teamColor": "#550f38",
-      "game": "Duvbo Röd - Central Vinröd",
-      "location": "Rissne Sph (Grönkullaskolan), Rissne Sph (Grönkullaskolan)",
-      "start": "2026-12-31T17:15:00+01:00",
-      "end": "2026-12-31T18:45:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731274"
     },
     {
       "id": "pro-mce-32730998",
