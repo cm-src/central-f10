@@ -545,9 +545,15 @@
   /** Add just the hero's match to the user's calendar. */
   function downloadNextMatchIcs() {
     if (!nextMatchGame) return;
-    const ics = generateICS([nextMatchGame]);
-    downloadBlob(ics, `match-${nextMatchGame.id}.ics`, 'text/calendar;charset=utf-8');
-    showToast('Kalenderfil skapad');
+    try {
+      const ics = generateICS([nextMatchGame]);
+      downloadBlob(ics, `match-${nextMatchGame.id}.ics`, 'text/calendar;charset=utf-8');
+      showToast('Kalenderfil skapad');
+    } catch (error) {
+      // Never fail silently: a broken export must say so.
+      console.error('Could not build the calendar file:', error);
+      showToast('Kunde inte skapa kalenderfilen');
+    }
   }
 
   /**
@@ -1142,6 +1148,47 @@
   }
 
     /**
+   * Format a Date as an iCalendar UTC stamp (YYYYMMDDTHHMMSSZ).
+   *
+   * UTC is the only form every client agrees on: a bare TZID reference without
+   * a VTIMEZONE component is ignored by Outlook and some Android clients, which
+   * then shift or float the event.
+   */
+  function formatICSUtc(isoString) {
+    if (!isoString) return '';
+    const d = new Date(isoString);
+    if (isNaN(d.getTime())) return '';
+    const p = (n) => String(n).padStart(2, '0');
+    return `${d.getUTCFullYear()}${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}T` +
+      `${p(d.getUTCHours())}${p(d.getUTCMinutes())}${p(d.getUTCSeconds())}Z`;
+  }
+
+  /**
+   * Fold a content line at 75 octets without splitting a UTF-8 sequence, as
+   * RFC 5545 requires. Continuation lines start with a single space.
+   */
+  function foldICSLine(line) {
+    const encoder = new TextEncoder();
+    if (encoder.encode(line).length <= 75) return line;
+
+    const out = [];
+    let current = '';
+    let bytes = 0;
+    for (const char of line) {
+      const size = encoder.encode(char).length;
+      if (bytes + size > 75) {
+        out.push(current);
+        current = ' ';
+        bytes = 1;
+      }
+      current += char;
+      bytes += size;
+    }
+    out.push(current);
+    return out.join('\r\n');
+  }
+
+  /**
    * Generate ICS calendar content from games
    */
   function generateICS(games) {
@@ -1228,11 +1275,16 @@
       return;
     }
 
-    const tsv = generateTSV(filtered);
-    const filename = currentFilter === 'all'
-      ? 'matcher.tsv'
-      : `matcher-${currentFilter}.tsv`;
-    downloadBlob(tsv, filename, 'text/tab-separated-values;charset=utf-8');
+    try {
+      const tsv = generateTSV(filtered);
+      const filename = currentFilter === 'all'
+        ? 'matcher.tsv'
+        : `matcher-${currentFilter}.tsv`;
+      downloadBlob(tsv, filename, 'text/tab-separated-values;charset=utf-8');
+    } catch (error) {
+      console.error('Could not build the TSV export:', error);
+      showToast('Kunde inte skapa filen');
+    }
   }
 
   /**
@@ -1245,11 +1297,16 @@
       return;
     }
 
-    const ics = generateICS(filtered);
-    const filename = currentFilter === 'all'
-      ? 'kalender.ics'
-      : `kalender-${currentFilter}.ics`;
-    downloadBlob(ics, filename, 'text/calendar;charset=utf-8');
+    try {
+      const ics = generateICS(filtered);
+      const filename = currentFilter === 'all'
+        ? 'kalender.ics'
+        : `kalender-${currentFilter}.ics`;
+      downloadBlob(ics, filename, 'text/calendar;charset=utf-8');
+    } catch (error) {
+      console.error('Could not build the calendar export:', error);
+      showToast('Kunde inte skapa kalenderfilen');
+    }
   }
 
   // Initialize when DOM is ready
