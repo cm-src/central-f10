@@ -1,13 +1,18 @@
 """Tests for data_importer module."""
 
 import logging
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 import pytest
 import requests
 
 from central_f10.config import ProxyConfig
 from central_f10.data_importer import (
+    MAX_STALE_AGE_HOURS,
     _build_request,
+    _cache_age_hours,
+    _download_with_retry,
     _is_valid_ics_content,
     _log_cache_state,
     resolve_proxy_base_url,
@@ -131,3 +136,71 @@ class TestResolveProxyBaseUrl:
         monkeypatch.setenv("CALENDAR_PROXY_URL", "   ")
         proxy = ProxyConfig()
         assert resolve_proxy_base_url(proxy).base_url == ""
+
+
+def _proxy_response(body: bytes, fetched_at: str | None) -> requests.Response:
+    """Build a Response that looks like one from the caching proxy."""
+    response = requests.Response()
+    response.status_code = 200
+    response._content = body
+    if fetched_at is not None:
+        response.headers["X-Fetched-At"] = fetched_at
+        response.headers["X-Cache"] = "STALE"
+    return response
+
+
+def _hours_ago(hours: float) -> str:
+    return (
+        (datetime.now(UTC) - timedelta(hours=hours)).isoformat().replace("+00:00", "Z")
+    )
+
+
+class TestCacheAgeHours:
+    """Tests for _cache_age_hours parsing."""
+
+    def test_missing_header_is_none(self) -> None:
+        """A direct download has no X-Fetched-At and no age."""
+        assert _cache_age_hours(_proxy_response(b"", None)) is None
+
+    def test_unparseable_header_is_none(self) -> None:
+        """Garbage in the header must not crash the run."""
+        assert _cache_age_hours(_proxy_response(b"", "not-a-date")) is None
+
+    def test_reports_age(self) -> None:
+        """A timestamp two hours back reads as roughly two hours."""
+        age = _cache_age_hours(_proxy_response(b"", _hours_ago(2)))
+        assert age is not None and 1.9 < age < 2.1
+
+
+class TestStaleAgeGuard:
+    """A proxy may serve stale data, but not indefinitely."""
+
+    def test_recent_body_accepted(
+        self, temp_dir: Path, sample_ics_content: bytes, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """A one-hour-old body is written normally."""
+        response = _proxy_response(sample_ics_content, _hours_ago(1))
+        monkeypatch.setattr(
+            "central_f10.data_importer.requests.get", lambda *a, **k: response
+        )
+        monkeypatch.setattr("central_f10.data_importer.time.sleep", lambda *_: None)
+
+        target = temp_dir / "team.ics"
+        assert _download_with_retry("https://upstream.example/a.ics", target) is True
+        assert target.read_bytes() == sample_ics_content
+
+    def test_body_older_than_limit_is_refused(
+        self, temp_dir: Path, sample_ics_content: bytes, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """A body past MAX_STALE_AGE_HOURS fails the download instead of publishing."""
+        response = _proxy_response(
+            sample_ics_content, _hours_ago(MAX_STALE_AGE_HOURS + 6)
+        )
+        monkeypatch.setattr(
+            "central_f10.data_importer.requests.get", lambda *a, **k: response
+        )
+        monkeypatch.setattr("central_f10.data_importer.time.sleep", lambda *_: None)
+
+        target = temp_dir / "team.ics"
+        assert _download_with_retry("https://upstream.example/a.ics", target) is False
+        assert not target.exists()

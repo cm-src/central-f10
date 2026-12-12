@@ -35,6 +35,11 @@ MAX_RETRIES = 3
 RETRY_BACKOFF = 2
 MAX_ICS_SIZE = 10 * 1024 * 1024  # 10MB limit
 
+# A proxy may serve its cached copy when upstream refuses. That is fine for a
+# while and unacceptable forever: past this age the run fails instead of
+# publishing data older than the site claims to be.
+MAX_STALE_AGE_HOURS = 24
+
 # Swedish timezone
 SWEDISH_TZ = ZoneInfo("Europe/Stockholm")
 
@@ -105,6 +110,24 @@ def download_ics_files(
             logger.error("Failed to download %s", filename)
 
     return results
+
+
+def _cache_age_hours(response: requests.Response) -> float | None:
+    """Age of the served body in hours, from the proxy's X-Fetched-At header.
+
+    Returns None when the header is absent (direct downloads) or unparseable.
+    """
+    raw = response.headers.get("X-Fetched-At")
+    if not isinstance(raw, str) or not raw:
+        return None
+    try:
+        fetched = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        logger.warning("Unparseable X-Fetched-At header: %r", raw)
+        return None
+    if fetched.tzinfo is None:
+        fetched = fetched.replace(tzinfo=UTC)
+    return (datetime.now(UTC) - fetched).total_seconds() / 3600
 
 
 def _build_request(
@@ -179,6 +202,18 @@ def _download_with_retry(
                 continue
 
             _log_cache_state(response, file_path.name)
+
+            age_hours = _cache_age_hours(response)
+            if age_hours is not None and age_hours > MAX_STALE_AGE_HOURS:
+                last_error = RuntimeError(
+                    f"{file_path.name} is {age_hours:.1f} h old "
+                    f"(max {MAX_STALE_AGE_HOURS} h); refusing to publish it"
+                )
+                logger.error(str(last_error))
+                attempt += 1
+                time.sleep(RETRY_BACKOFF**attempt)
+                continue
+
             content = response.content
 
             if len(content) > MAX_ICS_SIZE:

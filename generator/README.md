@@ -42,6 +42,11 @@ Local runs therefore need it exported, or `base_url` emptied.
 A single failed download fails the run: publishing a schedule that is missing a
 team is worse than publishing yesterday's.
 
+When the proxy answers from its cache because Profixio refused the request, the
+run continues but logs a warning with the age of the data. A body older than 24
+hours fails the run instead (`MAX_STALE_AGE_HOURS` in `data_importer.py`), so a
+persistent block cannot quietly freeze the site.
+
 ## Commands
 
 ```bash
