@@ -86,3 +86,21 @@ team_name = "DU19 Vinröd"
 team_slug = "du19vinrod"
 team_display = "DU19 VR"
 team_color = "#A8562A"
+
+[[ics.files]]
+# Team: Central DU19 Vit
+url = "https://www.profixio.com/app/api/calendars/teams/1585514/matches.ics?signature=63a19f21524a491ce7bdfcbd42ef2853c27f53c30a773f8e3915ad5287641814"
+filename = "du19vit.ics"
+team_name = "DU19 Vit"
+team_slug = "du19vit"
+team_display = "DU19 Vit"
+team_color = "#3F5D7A"
+
+[[ics.files]]
+# Team: Central DU19 Gul
+url = "https://www.profixio.com/app/api/calendars/teams/1599999/matches.ics?signature=fa7fc71f0b76021521d71c29aa08f020818ae19b36acd2991b729b51f88879eb"
+filename = "du19gul.ics"
+team_name = "DU19 Gul"
+team_slug = "du19gul"
+team_display = "DU19 Gul"
+team_color = "#8A6A22"

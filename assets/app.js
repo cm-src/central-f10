@@ -225,6 +225,7 @@
 
     // Refresh chip reference for delegation (empty in dropdown mode)
     chips = document.querySelectorAll('.chip');
+    checkChipOverflow();
   }
 
   /**
@@ -325,17 +326,10 @@
   function checkChipOverflow() {
     const chipsEl = document.querySelector('.filter-chips');
     if (!chipsEl) return;
-
-    // Only apply in landscape mode (max-height: 500px)
-    if (window.matchMedia('(max-height: 500px)').matches) {
-      if (chipsEl.scrollWidth > chipsEl.clientWidth) {
-        chipsEl.classList.add('has-overflow');
-      } else {
-        chipsEl.classList.remove('has-overflow');
-      }
-    } else {
-      chipsEl.classList.remove('has-overflow');
-    }
+    // The rail scrolls on one line, so mark it whenever chips are cut off
+    // (one extra pixel of tolerance for sub-pixel layout).
+    const overflows = chipsEl.scrollWidth - chipsEl.clientWidth > 1;
+    chipsEl.classList.toggle('has-overflow', overflows);
   }
 
   /**

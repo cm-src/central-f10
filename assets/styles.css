@@ -279,6 +279,7 @@ body {
   align-items: center;
   gap: var(--spacing-lg);
   flex: 1;
+  min-width: 0; /* let the chip rail scroll instead of pushing the controls out */
 }
 
 .search-field {
@@ -316,8 +317,26 @@ body {
   display: flex;
   align-items: center;
   gap: var(--spacing-sm);
-  flex-wrap: wrap; /* Allow chips to wrap to new row when needed */
+  /* Desktop wraps to a second row when teams grow — a mouse cannot scroll a
+     rail sideways. Touch viewports scroll instead (see the landscape block). */
+  flex-wrap: wrap;
+  min-width: 0;
   min-height: 48px; /* Reserve space for chips - prevents CLS */
+  scroll-snap-type: x proximity;
+}
+
+.filter-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.filter-chips > .chip {
+  scroll-snap-align: start;
+  flex-shrink: 0;
+}
+
+/* Fade the right edge when there are more chips than fit */
+.filter-chips.has-overflow {
+  mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
 }
 
 .chip {
@@ -1914,5 +1933,20 @@ html.dark-mode .result-chip.is-win {
   }
   .rv-short {
     display: inline;
+  }
+}
+
+/* Mid-size desktops (1025–1279px) carry five teams plus the controls: compact
+   the chips and the search field so the rail stays on one row. */
+@media (min-width: 1025px) and (max-width: 1279px) {
+  .filter-chips .chip {
+    height: 36px;
+    padding: 0 11px;
+    font-size: 12.5px;
+  }
+
+  .search-field {
+    width: 240px;
+    flex: 0 1 240px;
   }
 }

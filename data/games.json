@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-12T22:16:48.325549+00:00",
+  "updated": "2026-12-12T22:22:22.341191+00:00",
   "timezone": "Europe/Stockholm",
   "games": [
     {
@@ -19,6 +19,22 @@
       }
     },
     {
+      "id": "pro-mce-32731571",
+      "team": "du19gul",
+      "teamDisplay": "DU19 Gul",
+      "teamFull": "DU19 Gul",
+      "teamColor": "#8A6A22",
+      "game": "Central Gul - Duvbo Svart",
+      "location": "Gärdeshallen",
+      "start": "2026-09-12T15:30:00+02:00",
+      "end": "2026-09-12T17:00:00+02:00",
+      "url": "https://www.profixio.com/app/leagueid27811/match/32731571",
+      "score": {
+        "home": 63,
+        "away": 60
+      }
+    },
+    {
       "id": "pro-mce-32731361",
       "team": "f10gul",
       "teamDisplay": "DU17 Vit",
@@ -32,6 +48,22 @@
       "score": {
         "home": 67,
         "away": 84
+      }
+    },
+    {
+      "id": "pro-mce-32731500",
+      "team": "du19vit",
+      "teamDisplay": "DU19 Vit",
+      "teamFull": "DU19 Vit",
+      "teamColor": "#3F5D7A",
+      "game": "Central Vit - Västerås Basket",
+      "location": "Gärdeshallen",
+      "start": "2026-09-13T12:00:00+02:00",
+      "end": "2026-09-13T13:30:00+02:00",
+      "url": "https://www.profixio.com/app/leagueid27811/match/32731500",
+      "score": {
+        "home": 50,
+        "away": 60
       }
     },
     {
@@ -67,6 +99,38 @@
       }
     },
     {
+      "id": "pro-mce-32731505",
+      "team": "du19vit",
+      "teamDisplay": "DU19 Vit",
+      "teamFull": "DU19 Vit",
+      "teamColor": "#3F5D7A",
+      "game": "Central Vit - Duvbo Vit",
+      "location": "Gärdeshallen",
+      "start": "2026-09-20T14:30:00+02:00",
+      "end": "2026-09-20T16:00:00+02:00",
+      "url": "https://www.profixio.com/app/leagueid27811/match/32731505",
+      "score": {
+        "home": 44,
+        "away": 96
+      }
+    },
+    {
+      "id": "pro-mce-32731581",
+      "team": "du19gul",
+      "teamDisplay": "DU19 Gul",
+      "teamFull": "DU19 Gul",
+      "teamColor": "#8A6A22",
+      "game": "Duvbo Svart - Central Gul",
+      "location": "Rissne Sph (Grönkullaskolan)",
+      "start": "2026-09-26T14:30:00+02:00",
+      "end": "2026-09-26T16:00:00+02:00",
+      "url": "https://www.profixio.com/app/leagueid27811/match/32731581",
+      "score": {
+        "home": 71,
+        "away": 61
+      }
+    },
+    {
       "id": "pro-mce-32731284",
       "team": "du19vinrod",
       "teamDisplay": "DU19 VR",
@@ -99,6 +163,22 @@
       }
     },
     {
+      "id": "pro-mce-32757242",
+      "team": "du19vit",
+      "teamDisplay": "DU19 Vit",
+      "teamFull": "DU19 Vit",
+      "teamColor": "#3F5D7A",
+      "game": "Fryshuset Vit - Central Vit",
+      "location": "Hagsätrahallen",
+      "start": "2026-10-03T13:45:00+02:00",
+      "end": "2026-10-03T15:15:00+02:00",
+      "url": "https://www.profixio.com/app/leagueid27811/match/32757242",
+      "score": {
+        "home": 57,
+        "away": 59
+      }
+    },
+    {
       "id": "pro-mce-32731291",
       "team": "du19vinrod",
       "teamDisplay": "DU19 VR",
@@ -115,6 +195,54 @@
       }
     },
     {
+      "id": "pro-mce-32731585",
+      "team": "du19gul",
+      "teamDisplay": "DU19 Gul",
+      "teamFull": "DU19 Gul",
+      "teamColor": "#8A6A22",
+      "game": "Central Gul - KFUM Huddinge Basketklubb",
+      "location": "Gärdeshallen",
+      "start": "2026-10-03T17:00:00+02:00",
+      "end": "2026-10-03T18:30:00+02:00",
+      "url": "https://www.profixio.com/app/leagueid27811/match/32731585",
+      "score": {
+        "home": 55,
+        "away": 68
+      }
+    },
+    {
+      "id": "pro-mce-32731587",
+      "team": "du19gul",
+      "teamDisplay": "DU19 Gul",
+      "teamFull": "DU19 Gul",
+      "teamColor": "#8A6A22",
+      "game": "Tyresö Basket - Central Gul",
+      "location": "Forellhallen",
+      "start": "2026-10-09T19:15:00+02:00",
+      "end": "2026-10-09T20:45:00+02:00",
+      "url": "https://www.profixio.com/app/leagueid27811/match/32731587",
+      "score": {
+        "home": 37,
+        "away": 80
+      }
+    },
+    {
+      "id": "pro-mce-32731513",
+      "team": "du19vit",
+      "teamDisplay": "DU19 Vit",
+      "teamFull": "DU19 Vit",
+      "teamColor": "#3F5D7A",
+      "game": "Central Vit - Hammarby IF BF 1",
+      "location": "Gärdeshallen",
+      "start": "2026-10-10T17:00:00+02:00",
+      "end": "2026-10-10T18:30:00+02:00",
+      "url": "https://www.profixio.com/app/leagueid27811/match/32731513",
+      "score": {
+        "home": 78,
+        "away": 63
+      }
+    },
+    {
       "id": "pro-mce-32731353",
       "team": "du19vinrod",
       "teamDisplay": "DU19 VR",
@@ -128,6 +256,22 @@
       "score": {
         "home": 112,
         "away": 32
+      }
+    },
+    {
+      "id": "pro-mce-32731591",
+      "team": "du19gul",
+      "teamDisplay": "DU19 Gul",
+      "teamFull": "DU19 Gul",
+      "teamColor": "#8A6A22",
+      "game": "Central Gul - Söderköpings BBK (R)",
+      "location": "Enskedehallen L",
+      "start": "2026-10-11T15:45:00+02:00",
+      "end": "2026-10-11T17:15:00+02:00",
+      "url": "https://www.profixio.com/app/leagueid27811/match/32731591",
+      "score": {
+        "home": 62,
+        "away": 73
       }
     },
     {
@@ -176,6 +320,38 @@
       "score": {
         "home": 81,
         "away": 46
+      }
+    },
+    {
+      "id": "pro-mce-32731518",
+      "team": "du19vit",
+      "teamDisplay": "DU19 Vit",
+      "teamFull": "DU19 Vit",
+      "teamColor": "#3F5D7A",
+      "game": "Norrort Basket - Central Vit",
+      "location": "Fribergahallen",
+      "start": "2026-10-18T14:00:00+02:00",
+      "end": "2026-10-18T15:30:00+02:00",
+      "url": "https://www.profixio.com/app/leagueid27811/match/32731518",
+      "score": {
+        "home": 86,
+        "away": 67
+      }
+    },
+    {
+      "id": "pro-mce-32731598",
+      "team": "du19gul",
+      "teamDisplay": "DU19 Gul",
+      "teamFull": "DU19 Gul",
+      "teamColor": "#8A6A22",
+      "game": "Söderköpings BBK (R) - Central Gul",
+      "location": "Farstahallen 4 (Farsta IP)",
+      "start": "2026-11-08T15:15:00+01:00",
+      "end": "2026-11-08T16:45:00+01:00",
+      "url": "https://www.profixio.com/app/leagueid27811/match/32731598",
+      "score": {
+        "home": 54,
+        "away": 45
       }
     },
     {
@@ -243,6 +419,54 @@
       }
     },
     {
+      "id": "pro-mce-32731534",
+      "team": "du19vit",
+      "teamDisplay": "DU19 Vit",
+      "teamFull": "DU19 Vit",
+      "teamColor": "#3F5D7A",
+      "game": "Västerås Basket - Central Vit",
+      "location": "Stora Mossen 2",
+      "start": "2026-11-21T17:45:00+01:00",
+      "end": "2026-11-21T19:15:00+01:00",
+      "url": "https://www.profixio.com/app/leagueid27811/match/32731534",
+      "score": {
+        "home": 85,
+        "away": 42
+      }
+    },
+    {
+      "id": "pro-mce-32731524",
+      "team": "du19vit",
+      "teamDisplay": "DU19 Vit",
+      "teamFull": "DU19 Vit",
+      "teamColor": "#3F5D7A",
+      "game": "Central Vit - Alvik gul",
+      "location": "Gärdeshallen",
+      "start": "2026-11-22T12:15:00+01:00",
+      "end": "2026-11-22T13:45:00+01:00",
+      "url": "https://www.profixio.com/app/leagueid27811/match/32731524",
+      "score": {
+        "home": 61,
+        "away": 75
+      }
+    },
+    {
+      "id": "pro-mce-32731606",
+      "team": "du19gul",
+      "teamDisplay": "DU19 Gul",
+      "teamFull": "DU19 Gul",
+      "teamColor": "#8A6A22",
+      "game": "Central Gul - Haga Haninge",
+      "location": "Thorildshallen",
+      "start": "2026-11-29T12:30:00+01:00",
+      "end": "2026-11-29T14:00:00+01:00",
+      "url": "https://www.profixio.com/app/leagueid27811/match/32731606",
+      "score": {
+        "home": 62,
+        "away": 56
+      }
+    },
+    {
       "id": "pro-mce-32731008",
       "team": "f10vinrod",
       "teamDisplay": "DU17 VR",
@@ -275,6 +499,54 @@
       }
     },
     {
+      "id": "pro-mce-32731527",
+      "team": "du19vit",
+      "teamDisplay": "DU19 Vit",
+      "teamFull": "DU19 Vit",
+      "teamColor": "#3F5D7A",
+      "game": "Lidingö Basket - Central Vit",
+      "location": "Källängens skola",
+      "start": "2026-11-29T18:15:00+01:00",
+      "end": "2026-11-29T19:45:00+01:00",
+      "url": "https://www.profixio.com/app/leagueid27811/match/32731527",
+      "score": {
+        "home": 65,
+        "away": 45
+      }
+    },
+    {
+      "id": "pro-mce-32731610",
+      "team": "du19gul",
+      "teamDisplay": "DU19 Gul",
+      "teamFull": "DU19 Gul",
+      "teamColor": "#8A6A22",
+      "game": "Central Gul - Hammarby IF BF 2",
+      "location": "Gärdeshallen",
+      "start": "2026-12-05T15:30:00+01:00",
+      "end": "2026-12-05T17:00:00+01:00",
+      "url": "https://www.profixio.com/app/leagueid27811/match/32731610",
+      "score": {
+        "home": 46,
+        "away": 48
+      }
+    },
+    {
+      "id": "pro-mce-32731531",
+      "team": "du19vit",
+      "teamDisplay": "DU19 Vit",
+      "teamFull": "DU19 Vit",
+      "teamColor": "#3F5D7A",
+      "game": "Duvbo Vit - Central Vit",
+      "location": "Löthallen",
+      "start": "2026-12-05T17:15:00+01:00",
+      "end": "2026-12-05T18:45:00+01:00",
+      "url": "https://www.profixio.com/app/leagueid27811/match/32731531",
+      "score": {
+        "home": 63,
+        "away": 45
+      }
+    },
+    {
       "id": "pro-mce-32731016",
       "team": "f10vinrod",
       "teamDisplay": "DU17 VR",
@@ -288,6 +560,22 @@
       "score": {
         "home": 40,
         "away": 129
+      }
+    },
+    {
+      "id": "pro-mce-32781649",
+      "team": "du19gul",
+      "teamDisplay": "DU19 Gul",
+      "teamFull": "DU19 Gul",
+      "teamColor": "#8A6A22",
+      "game": "Kungsholmen BBK - Central Gul",
+      "location": "Vintervikens sph",
+      "start": "2026-12-12T12:00:00+01:00",
+      "end": "2026-12-12T13:30:00+01:00",
+      "url": "https://www.profixio.com/app/leagueid27811/match/32781649",
+      "score": {
+        "home": 46,
+        "away": 45
       }
     },
     {
@@ -339,6 +627,42 @@
       "url": "https://www.profixio.com/app/leagueid27812/match/32731407"
     },
     {
+      "id": "pro-mce-32757251",
+      "team": "du19vit",
+      "teamDisplay": "DU19 Vit",
+      "teamFull": "DU19 Vit",
+      "teamColor": "#3F5D7A",
+      "game": "Central Vit - Fryshuset Vit",
+      "location": "Gärdeshallen",
+      "start": "2027-01-10T16:45:00+01:00",
+      "end": "2027-01-10T18:15:00+01:00",
+      "url": "https://www.profixio.com/app/leagueid27811/match/32757251"
+    },
+    {
+      "id": "pro-mce-32731622",
+      "team": "du19gul",
+      "teamDisplay": "DU19 Gul",
+      "teamFull": "DU19 Gul",
+      "teamColor": "#8A6A22",
+      "game": "KFUM Huddinge Basketklubb - Central Gul",
+      "location": "Stuvstahallen",
+      "start": "2027-01-10T18:00:00+01:00",
+      "end": "2027-01-10T19:30:00+01:00",
+      "url": "https://www.profixio.com/app/leagueid27811/match/32731622"
+    },
+    {
+      "id": "pro-mce-32731548",
+      "team": "du19vit",
+      "teamDisplay": "DU19 Vit",
+      "teamFull": "DU19 Vit",
+      "teamColor": "#3F5D7A",
+      "game": "Hammarby IF BF 1 - Central Vit",
+      "location": "Hagsätrahallen",
+      "start": "2027-01-15T20:00:00+01:00",
+      "end": "2027-01-15T21:30:00+01:00",
+      "url": "https://www.profixio.com/app/leagueid27811/match/32731548"
+    },
+    {
       "id": "pro-mce-32730998",
       "team": "f10vinrod",
       "teamDisplay": "DU17 VR",
@@ -351,6 +675,30 @@
       "url": "https://www.profixio.com/app/leagueid27812/match/32730998"
     },
     {
+      "id": "pro-mce-32731626",
+      "team": "du19gul",
+      "teamDisplay": "DU19 Gul",
+      "teamFull": "DU19 Gul",
+      "teamColor": "#8A6A22",
+      "game": "Central Gul - Tyresö Basket",
+      "location": "Gärdeshallen",
+      "start": "2027-01-17T18:15:00+01:00",
+      "end": "2027-01-17T19:45:00+01:00",
+      "url": "https://www.profixio.com/app/leagueid27811/match/32731626"
+    },
+    {
+      "id": "pro-mce-32781640",
+      "team": "du19gul",
+      "teamDisplay": "DU19 Gul",
+      "teamFull": "DU19 Gul",
+      "teamColor": "#8A6A22",
+      "game": "Central Gul - Kungsholmen BBK",
+      "location": "Tellusborgshallarna 3",
+      "start": "2027-01-22T18:15:00+01:00",
+      "end": "2027-01-22T19:45:00+01:00",
+      "url": "https://www.profixio.com/app/leagueid27811/match/32781640"
+    },
+    {
       "id": "pro-mce-32731032",
       "team": "f10vinrod",
       "teamDisplay": "DU17 VR",
@@ -361,6 +709,18 @@
       "start": "2027-01-23T13:45:00+01:00",
       "end": "2027-01-23T15:15:00+01:00",
       "url": "https://www.profixio.com/app/leagueid27812/match/32731032"
+    },
+    {
+      "id": "pro-mce-32731554",
+      "team": "du19vit",
+      "teamDisplay": "DU19 Vit",
+      "teamFull": "DU19 Vit",
+      "teamColor": "#3F5D7A",
+      "game": "Central Vit - Norrort Basket",
+      "location": "Enskedehallen L",
+      "start": "2027-01-23T17:15:00+01:00",
+      "end": "2027-01-23T18:45:00+01:00",
+      "url": "https://www.profixio.com/app/leagueid27811/match/32731554"
     },
     {
       "id": "pro-mce-32731419",
@@ -399,6 +759,18 @@
       "url": "https://www.profixio.com/app/leagueid27812/match/32731423"
     },
     {
+      "id": "pro-mce-32731632",
+      "team": "du19gul",
+      "teamDisplay": "DU19 Gul",
+      "teamFull": "DU19 Gul",
+      "teamColor": "#8A6A22",
+      "game": "Hammarby IF BF 2 - Central Gul",
+      "location": "Hagsätrahallen",
+      "start": "2027-01-30T17:00:00+01:00",
+      "end": "2027-01-30T18:30:00+01:00",
+      "url": "https://www.profixio.com/app/leagueid27811/match/32731632"
+    },
+    {
       "id": "pro-mce-32731475",
       "team": "du19vinrod",
       "teamDisplay": "DU19 VR",
@@ -433,6 +805,42 @@
       "start": "2027-02-07T12:15:00+01:00",
       "end": "2027-02-07T13:45:00+01:00",
       "url": "https://www.profixio.com/app/leagueid27812/match/32731427"
+    },
+    {
+      "id": "pro-mce-32731562",
+      "team": "du19vit",
+      "teamDisplay": "DU19 Vit",
+      "teamFull": "DU19 Vit",
+      "teamColor": "#3F5D7A",
+      "game": "Alvik gul - Central Vit",
+      "location": "Åkeshovshallen 2",
+      "start": "2027-02-07T13:45:00+01:00",
+      "end": "2027-02-07T15:15:00+01:00",
+      "url": "https://www.profixio.com/app/leagueid27811/match/32731562"
+    },
+    {
+      "id": "pro-mce-32731566",
+      "team": "du19vit",
+      "teamDisplay": "DU19 Vit",
+      "teamFull": "DU19 Vit",
+      "teamColor": "#3F5D7A",
+      "game": "Central Vit - Lidingö Basket",
+      "location": "Gärdeshallen",
+      "start": "2027-02-20T17:15:00+01:00",
+      "end": "2027-02-20T18:45:00+01:00",
+      "url": "https://www.profixio.com/app/leagueid27811/match/32731566"
+    },
+    {
+      "id": "pro-mce-32731640",
+      "team": "du19gul",
+      "teamDisplay": "DU19 Gul",
+      "teamFull": "DU19 Gul",
+      "teamColor": "#8A6A22",
+      "game": "Haga Haninge - Central Gul",
+      "location": "Brandbergshallen",
+      "start": "2027-02-21T16:15:00+01:00",
+      "end": "2027-02-21T17:45:00+01:00",
+      "url": "https://www.profixio.com/app/leagueid27811/match/32731640"
     },
     {
       "id": "pro-mce-32731432",
