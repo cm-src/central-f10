@@ -10,7 +10,7 @@
 // place, so cache-first would freeze them indefinitely. Stale-while-
 // revalidate propagates edits within ~1 visit without manual CACHE_NAME
 // bumps, which are now emergency-only (force-invalidate the whole cache).
-const CACHE_NAME = 'central-basket-v6';
+const CACHE_NAME = 'central-basket-v7';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
@@ -19,10 +19,16 @@ const ASSETS_TO_CACHE = [
   '/assets/manifest.json',
   '/assets/fonts/inter-latin.woff2',
   '/assets/fonts/outfit-latin.woff2',
+  '/assets/mark-berry.svg',
+  '/assets/mark-sand.svg',
+  '/assets/mark-maskable.svg',
   '/assets/favicon.ico',
   '/assets/favicon-32x32.png',
   '/assets/favicon-16x16.png',
-  '/assets/apple-touch-icon.png'
+  '/assets/apple-touch-icon.png',
+  '/assets/android-chrome-192x192.png',
+  '/assets/android-chrome-512x512.png',
+  '/assets/android-chrome-maskable-512x512.png'
 ];
 
 // Install event - precache the shell so the app works offline from first load
