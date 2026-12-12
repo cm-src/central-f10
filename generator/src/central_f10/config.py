@@ -3,10 +3,23 @@
 import tomllib
 from pathlib import Path
 
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, ValidationError, field_validator
 
 from central_f10.paths import CONFIG_FILE
 from central_f10.validation import validate_hex_color, validate_http_url
+
+
+class ResultsConfig(BaseModel):
+    """Optional results enrichment (scores for played games).
+
+    Scores live only in Profixio's server-rendered match pages; there is no API.
+    Lookups are therefore best-effort: a missing or unparseable score leaves the
+    game without a score and never fails the run.
+    """
+
+    model_config = {"extra": "forbid"}
+
+    enabled: bool = False
 
 
 class ProxyConfig(BaseModel):
@@ -104,6 +117,24 @@ def load_ics_files(config_file: Path | None = None) -> list[IcsFileEntry]:
             raise ValueError(f"Entry {i}: {e}") from e
 
     return validated
+
+
+def load_results_config(config_file: Path | None = None) -> ResultsConfig:
+    """Load the optional [results] section from config.toml."""
+    config_path = config_file or CONFIG_FILE
+    if not config_path.exists():
+        raise FileNotFoundError(f"Config file not found: {config_path}")
+
+    with config_path.open("rb") as handle:
+        raw = tomllib.load(handle)
+
+    section = raw.get("results", {})
+    try:
+        return ResultsConfig.model_validate(section)
+    except ValidationError as error:
+        raise ValueError(
+            f"Invalid [results] section in {config_path}: {error}"
+        ) from error
 
 
 def load_proxy_config(config_file: Path | None = None) -> ProxyConfig:

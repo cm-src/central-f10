@@ -729,6 +729,45 @@
    * @param {string} [dateLabel] - Shown inline for single-game days, which carry
    *   no divider of their own.
    */
+  /**
+   * Which side of the fixture are we on?
+   *
+   * The config's team name ("F10 Vinröd") never appears verbatim in the fixture
+   * ("KFUM Central Basket Vinröd - KFUM Blackebergs IK Röd"), so identity is
+   * decided by shared tokens rather than string containment — "vinrod" is what
+   * ties the two together, and "vit" for the white kit.
+   */
+  function sideOfFixture(game) {
+    const words = (value) =>
+      foldText(value).split(/[^a-z0-9åäö]+/i).filter(word => word.length >= 3);
+    const ours = new Set(words(game.teamFull || ''));
+    if (!ours.size) return null;
+
+    const separator = game.game.includes(' - ') ? ' - ' : (game.game.includes(' – ') ? ' – ' : null);
+    if (!separator) return null;
+
+    const [home, away] = game.game.split(separator, 2);
+    const overlap = (side) => words(side).filter(word => ours.has(word)).length;
+    const homeScore = overlap(home);
+    const awayScore = overlap(away);
+    if (homeScore === awayScore) return null;
+    return homeScore > awayScore ? 'home' : 'away';
+  }
+
+  /** Score, and whether it went our way, for a game that has one. */
+  function resultVerdict(game) {
+    if (!game.score) return null;
+    const side = sideOfFixture(game);
+    if (!side) return null;
+
+    const ours = side === 'home' ? game.score.home : game.score.away;
+    const theirs = side === 'home' ? game.score.away : game.score.home;
+    return {
+      label: `${game.score.home}–${game.score.away}`,
+      verdict: ours > theirs ? 'win' : (ours < theirs ? 'loss' : 'draw'),
+    };
+  }
+
   function renderGameCard(game, dateLabel) {
     const color = isValidCssColor(game.teamColor) ? game.teamColor : '#6B7280';
     const timeStr = formatTime(game.start, game.end);
@@ -760,13 +799,14 @@
                 </a>
                 <span class="meta-text">${escapeHtml(game.location)}</span>
               </div>
-              <div class="meta-item">
+              <div class="meta-item${dateMeta ? '' : ' is-time-only'}">
                 <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
                 ${dateMeta}<span class="meta-text meta-time">${timeStr}</span>
               </div>
             </div>
           </div>
           <div class="game-card-right">
+            ${resultChipHtml(game)}
             <span class="team-badge"${contrastAttr}>${escapeHtml(game.teamDisplay)}</span>
             <span class="live-badge"><span class="live-dot"></span>Pågår</span>
             ${safeUrl ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="btn-details">
@@ -777,6 +817,22 @@
         </div>
       </article>
     `;
+  }
+
+  /** Result chip markup, or an empty string for games without a score. */
+  function resultChipHtml(game) {
+    const result = resultVerdict(game);
+    if (!result) return '';
+    const labels = {
+      win: ['Vinst', 'V'],
+      loss: ['Förlust', 'F'],
+      draw: ['Oavgjort', 'O'],
+    }[result.verdict];
+    return `<span class="result-chip is-${result.verdict}">` +
+      `<span class="result-verdict">` +
+      `<span class="rv-full">${labels[0]}</span>` +
+      `<span class="rv-short" aria-hidden="true">${labels[1]}</span>` +
+      `</span>${result.label}</span>`;
   }
 
   /**

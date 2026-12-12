@@ -1,5 +1,6 @@
 """Tests for data_importer module."""
 
+import json
 import logging
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -16,8 +17,11 @@ from central_f10.data_importer import (
     _download_with_retry,
     _is_valid_ics_content,
     _log_cache_state,
+    generate_json_payload,
+    parse_score,
     resolve_proxy_base_url,
 )
+from central_f10.models import GameEvent
 
 
 class TestIsValidIcsContent:
@@ -232,3 +236,104 @@ class TestDedupeLocation:
     )
     def test_dedupe(self, raw: str, expected: str) -> None:
         assert _dedupe_location(raw) == expected
+
+
+def _event(gameid: str) -> GameEvent:
+    return GameEvent(
+        team="F10 Vinröd",
+        game="Hemma - Borta",
+        starttm=datetime(2026, 9, 12, 11, 45, tzinfo=UTC),
+        endtm=datetime(2026, 9, 12, 13, 15, tzinfo=UTC),
+        location="Gärdeshallen",
+        gameid=gameid,
+        url="https://www.profixio.com/app/leagueid1/match/2",
+        team_slug="f10vinrod",
+        team_display="DU17 VR",
+        team_color="#6E1A48",
+    )
+
+
+class TestParseScore:
+    """Score extraction from a Profixio match page must be strict and fail open."""
+
+    FIXTURE = Path(__file__).parent / "fixtures" / "match_32731016.html"
+
+    def test_reads_the_final_score(self) -> None:
+        score = parse_score(
+            self.FIXTURE.read_text(),
+            "KFUM Örebro Basket",
+            "KFUM Central Basket Vinröd",
+        )
+        assert score == {"home": 40, "away": 129}
+
+    def test_ignores_play_by_play_lines(self) -> None:
+        """'38 - 129' appears later in the timeline; only the pairing counts."""
+        score = parse_score(
+            self.FIXTURE.read_text(),
+            "KFUM Örebro Basket",
+            "KFUM Central Basket Vinröd",
+        )
+        assert score is not None
+        assert (score["home"], score["away"]) != (38, 129)
+
+    def test_ignores_the_dashless_scoreboard(self) -> None:
+        """The big scoreboard boxes carry no separator; without a result line
+        there is nothing to trust, so no score is returned."""
+        scoreboard_only = (
+            "<html><body><div><span>KFUM Örebro Basket</span>"
+            "<span>40</span><span>129</span>"
+            "<span>KFUM Central Basket Vinröd</span></div></body></html>"
+        )
+        assert (
+            parse_score(
+                scoreboard_only, "KFUM Örebro Basket", "KFUM Central Basket Vinröd"
+            )
+            is None
+        )
+
+    def test_cancelled_game_has_no_score(self) -> None:
+        html = self.FIXTURE.read_text().replace("Matchen är slut", "Inställd match")
+        assert (
+            parse_score(html, "KFUM Örebro Basket", "KFUM Central Basket Vinröd")
+            is None
+        )
+
+    def test_requires_both_team_names_near_the_score(self) -> None:
+        html = self.FIXTURE.read_text()
+        assert parse_score(html, "Annan Förening", "Tredje Lag") is None
+
+    def test_diacritics_are_folded(self) -> None:
+        """A caller stripping accents still matches the page's 'Ö' and 'ö'."""
+        score = parse_score(
+            self.FIXTURE.read_text(),
+            "KFUM Orebro Basket",
+            "KFUM Central Basket Vinrod",
+        )
+        assert score == {"home": 40, "away": 129}
+
+    def test_implausible_numbers_rejected(self) -> None:
+        html = """<html><body><p>Matchen är slut</p>
+        <p>A Lag 999 - 1000 B Lag</p></body></html>"""
+        assert parse_score(html, "A Lag", "B Lag") is None
+
+    def test_script_and_style_content_ignored(self) -> None:
+        html = """<html><body><p>Matchen är slut</p>
+        <script>window.x = "A Lag 40 - 129 B Lag"</script>
+        <p>A Lag 88 - 64 B Lag</p></body></html>"""
+        assert parse_score(html, "A Lag", "B Lag") == {"home": 88, "away": 64}
+
+
+class TestResultsInPayload:
+    """Scores are additive: absent for unplayed games, never null."""
+
+    def test_payload_includes_scores_when_supplied(self) -> None:
+        events = [_event("id-1"), _event("id-2")]
+        payload = json.loads(
+            generate_json_payload(events, {"id-1": {"home": 88, "away": 64}})
+        )
+        assert payload["games"][0]["score"] == {"home": 88, "away": 64}
+        assert "score" not in payload["games"][1]
+
+    def test_payload_without_scores_is_unchanged(self) -> None:
+        payload = json.loads(generate_json_payload([_event("id-1")]))
+        assert "score" not in payload["games"][0]

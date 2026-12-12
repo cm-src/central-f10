@@ -39,6 +39,18 @@ The bearer token is never stored in the repo. It is read from the
 `CALENDAR_PROXY_TOKEN` environment variable, set as a repository secret in CI.
 Local runs therefore need it exported, or `base_url` emptied.
 
+### Results for played games
+
+`[results] enabled = true` looks up the final score for every game whose end
+time has passed. Profixio publishes no results API and the ICS feed carries
+none, so each match page is fetched (through the proxy in CI) and parsed.
+
+This is deliberately **fail-open**: a missing page, a changed layout, a
+cancelled game or an unparseable score leaves that game without a `score` key
+and logs a warning. It never fails the run — a schedule without scores is still
+a correct schedule. Only scores that sit close to both team names are accepted,
+so the play-by-play (which repeats the score) cannot be mistaken for the result.
+
 A single failed download fails the run: publishing a schedule that is missing a
 team is worse than publishing yesterday's.
 

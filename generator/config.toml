@@ -48,6 +48,15 @@
 # The bearer token is never stored here either. It is read from the
 # CALENDAR_PROXY_TOKEN environment variable, which CI provides from a secret.
 
+# Results
+# -------
+# Scores for played games. Profixio has no results API and the ICS feed carries
+# none, so each played game's match page is fetched and parsed. Best-effort: a
+# missing or unparseable score leaves the game without one and never fails the
+# run. Turn it off to stop the extra page fetches entirely.
+[results]
+enabled = true
+
 [proxy]
 base_url = ""
 

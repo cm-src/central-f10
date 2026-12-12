@@ -1,9 +1,12 @@
 """Download ICS files and generate JSON, TSV, and ICS outputs."""
 
+import html as html_module
 import json
 import logging
 import os
+import re
 import time
+import unicodedata
 from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import urlparse
@@ -17,6 +20,7 @@ from central_f10.config import (
     ProxyConfig,
     load_ics_files,
     load_proxy_config,
+    load_results_config,
 )
 from central_f10.models import GameEvent
 from central_f10.paths import (
@@ -358,8 +362,186 @@ def read_ical(ics_file: Path, entry: IcsFileEntry) -> list[GameEvent]:
     return events
 
 
-def generate_json_payload(events: list[GameEvent]) -> str:
-    """Build the games.json document for the web app (no I/O)."""
+# --- Results -----------------------------------------------------------------
+#
+# Profixio publishes no results API and no results in the ICS feed: the final
+# score exists only in the server-rendered match page. Every lookup here is
+# best-effort by design — a missing page, a changed layout or a challenge body
+# leaves the game without a score and never fails the run. A schedule without
+# scores is still a correct schedule; a schedule that fails to publish is not.
+
+RESULTS_TIMEOUT_SECONDS = 15
+RESULT_LOOKUP_LIMIT = 60  # per run, guards against a runaway backfill
+
+_SCORE = re.compile(r"(?<!\d)(\d{1,3})\s*[-–]\s*(\d{1,3})(?!\d)")
+_TAGS = re.compile(r"<[^>]+>")
+_SPACES = re.compile(r"\s+")
+# Profixio renders "Matchen är slut" client-side, so it cannot be required here.
+# The server does send the result line itself ("<home> 40 - 129 <away>"), which
+# is what the parser keys on. Only games whose ICS end time has passed are ever
+# looked up, so an unplayed page is never asked for a score.
+_CANCELLED_MARKERS = ("inställd", "installd", "walk over", "w.o.")
+
+
+def _page_text(html: str) -> str:
+    """Flatten a page to text so scores can be found regardless of markup."""
+    without_scripts = re.sub(
+        r"<(script|style)[^>]*>.*?</\1>", " ", html, flags=re.S | re.I
+    )
+    return _SPACES.sub(
+        " ", html_module.unescape(_TAGS.sub(" ", without_scripts))
+    ).strip()
+
+
+def _fold(value: str) -> str:
+    """Lowercase and strip diacritics, so 'Vinröd' matches 'Vinrod'."""
+    return "".join(
+        char
+        for char in unicodedata.normalize("NFD", value.lower())
+        if unicodedata.category(char) != "Mn"
+    )
+
+
+def parse_score(html: str, home: str, away: str) -> dict[str, int] | None:
+    """Extract the final score from a Profixio match page.
+
+    Returns ``{"home": n, "away": n}`` or None. The score must sit *between* the
+    two team names, in order — the play-by-play repeats the score many times and
+    a wrong pairing would be worse than no score at all.
+    """
+    text = _page_text(html)
+    lowered = text.lower()
+    if any(marker in lowered for marker in _CANCELLED_MARKERS):
+        return None
+
+    home_key, away_key = _fold(home), _fold(away)
+    if not home_key or not away_key:
+        return None
+
+    # Two page layouts exist: the result line is sometimes "<home> 40 - 129
+    # <away>" and sometimes "40 - 129 ... <home> <away>". Rather than assume an
+    # order, take the *tightest* window that contains both names — the
+    # play-by-play repeats the score hundreds of characters away from the team
+    # names, so it only ever wins the widest radius, and by then a real result
+    # line has already matched.
+    for radius in (80, 140, 220, 320):
+        for match in _SCORE.finditer(text):
+            window = _fold(text[max(0, match.start() - radius) : match.end() + radius])
+            if home_key in window and away_key in window:
+                home_score, away_score = int(match.group(1)), int(match.group(2))
+                if home_score <= 250 and away_score <= 250:
+                    return {"home": home_score, "away": away_score}
+    return None
+
+
+def _match_page_request(
+    url: str,
+    match_id: str,
+    proxy: ProxyConfig | None,
+    token: str,
+) -> tuple[str, dict[str, str] | None, dict[str, str]]:
+    """Proxy or direct request for one Profixio match page."""
+    if proxy is None or not proxy.base_url:
+        return url, None, {}
+    target = f"{proxy.base_url.rstrip('/')}/match/{match_id}"
+    headers = {"Authorization": f"Bearer {token}", "Accept": "text/html"}
+    return target, {"upstream": url}, headers
+
+
+def collect_scores(
+    events: list["GameEvent"],
+    *,
+    proxy: ProxyConfig | None = None,
+    token: str = "",
+    enabled: bool = False,
+    now: datetime | None = None,
+) -> dict[str, dict[str, int]]:
+    """Look up final scores for games that have already been played.
+
+    Never raises: every failure is a warning and an absent score.
+    """
+    if not enabled:
+        return {}
+
+    moment = now or datetime.now(tz=UTC)
+    played = [
+        event
+        for event in events
+        if event.endtm is not None and _ensure_utc(event.endtm) < moment and event.url
+    ]
+    if len(played) > RESULT_LOOKUP_LIMIT:
+        logger.warning(
+            "Only looking up scores for the %d most recent games (of %d played)",
+            RESULT_LOOKUP_LIMIT,
+            len(played),
+        )
+        played = played[-RESULT_LOOKUP_LIMIT:]
+
+    scores: dict[str, dict[str, int]] = {}
+    for event in played:
+        match_id = str(event.gameid).rsplit("-", 1)[-1]
+        if not match_id.isdigit():
+            continue
+        home, away = _split_fixture(event.game)
+        if not home or not away:
+            continue
+        try:
+            target, params, headers = _match_page_request(
+                event.url, match_id, proxy, token
+            )
+            response = requests.get(
+                target,
+                params=params,
+                headers=headers,
+                timeout=RESULTS_TIMEOUT_SECONDS,
+            )
+            if response.status_code != 200:
+                logger.warning(
+                    "Score lookup for %s returned HTTP %s",
+                    event.gameid,
+                    response.status_code,
+                )
+                continue
+            score = parse_score(response.text, home, away)
+        except Exception as error:  # noqa: BLE001 - results must never break the run
+            logger.warning("Score lookup failed for %s: %s", event.gameid, error)
+            continue
+
+        if score:
+            scores[event.gameid] = score
+        else:
+            logger.info(
+                "No score found for %s (page may not be final or markup changed)",
+                event.gameid,
+            )
+
+    if scores:
+        logger.info("Collected %d result(s)", len(scores))
+    return scores
+
+
+def _split_fixture(summary: str) -> tuple[str, str]:
+    """Split 'Home Team - Away Team' into its two sides."""
+    for separator in (" - ", " – "):
+        if separator in summary:
+            home, away = summary.split(separator, 1)
+            return home.strip(), away.strip()
+    return "", ""
+
+
+def _ensure_utc(value: datetime) -> datetime:
+    return value if value.tzinfo is not None else value.replace(tzinfo=UTC)
+
+
+def generate_json_payload(
+    events: list[GameEvent],
+    scores: dict[str, dict[str, int]] | None = None,
+) -> str:
+    """Build the games.json document for the web app (no I/O).
+
+    ``scores`` is optional and additive: games without a known score simply
+    carry no ``score`` key, so the frontend needs no null branch.
+    """
     games_data = {
         "updated": datetime.now(tz=UTC).isoformat(),
         "timezone": "Europe/Stockholm",
@@ -375,6 +557,11 @@ def generate_json_payload(events: list[GameEvent]) -> str:
                 "start": format_swedish_time(event.starttm),
                 "end": format_swedish_time(event.endtm),
                 "url": event.url,
+                **(
+                    {"score": scores[event.gameid]}
+                    if scores and event.gameid in scores
+                    else {}
+                ),
             }
             for event in events
         ],
@@ -514,6 +701,7 @@ def generate_all(
     files = load_ics_files(config_file=config_path)
     logger.info("Loading %d ICS sources from config", len(files))
 
+    results_config = load_results_config(config_file=config_path)
     proxy = resolve_proxy_base_url(load_proxy_config(config_file=config_path))
     token = os.environ.get("CALENDAR_PROXY_TOKEN", "").strip()
     if proxy.base_url and not token:
@@ -577,9 +765,23 @@ def generate_all(
         )
         return len(sorted_events)
 
+    # Scores are enrichment, not truth: any failure leaves the game without one.
+    scores = collect_scores(
+        sorted_events, proxy=proxy, token=token, enabled=results_config.enabled
+    )
+    if results_config.enabled:
+        played = sum(
+            1
+            for event in sorted_events
+            if event.endtm and _ensure_utc(event.endtm) < datetime.now(tz=UTC)
+        )
+        logger.info(
+            "Results: %d score(s) found for %d played game(s)", len(scores), played
+        )
+
     # Build all payloads in memory first so a serialization failure leaves
     # data/ unchanged (all-or-nothing across the three outputs).
-    json_payload = generate_json_payload(sorted_events)
+    json_payload = generate_json_payload(sorted_events, scores)
     tsv_payload = generate_tsv_payload(sorted_events)
     ics_payload = generate_ics_payload(sorted_events)
 

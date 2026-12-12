@@ -1709,6 +1709,10 @@ html.dark-mode .toast {
   .meta-time {
     display: none;
   }
+  /* With the time in the rail, a row without a date has nothing to show here */
+  .meta-item.is-time-only {
+    display: none;
+  }
   .next-match {
     padding: var(--spacing-xl) var(--spacing-2xl);
   }
@@ -1847,5 +1851,68 @@ html.dark-mode .toast {
 @media (max-width: 640px) {
   .btn-follow {
     display: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Phase 3 — result chips
+   --------------------------------------------------------------------------- */
+
+/* A played game shows the score where a future game shows nothing: the value
+   is the answer to "how did it go?", and the tint says whether to ask. */
+.result-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  background: var(--surface-2);
+  color: var(--text-2);
+  border: 1px solid var(--border);
+}
+
+.result-chip.is-win {
+  background: rgba(110, 26, 72, 0.10);
+  border-color: rgba(110, 26, 72, 0.25);
+  color: var(--berry-text);
+}
+
+.result-chip.is-loss {
+  color: var(--text-muted);
+}
+
+.result-chip .result-verdict {
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.rv-short {
+  display: none;
+}
+
+html.dark-mode .result-chip.is-win {
+  background: rgba(217, 140, 180, 0.14);
+  border-color: rgba(217, 140, 180, 0.3);
+}
+
+@media (max-width: 640px) {
+  .result-chip {
+    height: 24px;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+  .rv-full {
+    display: none;
+  }
+  .rv-short {
+    display: inline;
   }
 }
