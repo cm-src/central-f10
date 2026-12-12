@@ -637,7 +637,9 @@
     }
 
     // Render HTML
-    gamesContainer.innerHTML = renderGameList(rows);
+    gamesContainer.innerHTML = [...groupByDay(rows)]
+      .map(([date, games]) => renderDayGroup(date, games))
+      .join('');
 
     // Apply team colors via CSS custom property (CSP-safe: no inline style attributes)
     gamesContainer.querySelectorAll('.game-card').forEach(card => {
@@ -677,23 +679,37 @@
     liveTimer = null;
   }
 
-  /**
-   * Render one self-contained row per game.
-   *
-   * Every row carries its own date, so a row never depends on a header that has
-   * scrolled away, and there is no rhythm difference between a day with one game
-   * and a day with three. Days are still sorted; they are no longer announced
-   * separately.
-   */
-  function renderGameList(games) {
-    return games
-      .map(game => renderGameCard(game, formatDate(game.start.slice(0, 10)), isTodayGame(game)))
-      .join('');
+  /** Group sorted games into consecutive days, preserving order. */
+  function groupByDay(games) {
+    const days = new Map();
+    for (const game of games) {
+      const date = game.start ? game.start.slice(0, 10) : 'unknown';
+      if (!days.has(date)) days.set(date, []);
+      days.get(date).push(game);
+    }
+    return days;
   }
 
-  /** Is this game on today's venue date? */
-  function isTodayGame(game) {
-    return Boolean(game.start) && game.start.slice(0, 10) === todayStockholmDate();
+  /**
+   * One day of games.
+   *
+   * The header is sticky, so while a day scrolls the date stays on screen and
+   * the grouping is self-evident — no divider, no repeated dates inside rows.
+   */
+  function renderDayGroup(dateStr, games) {
+    const label = dateStr === 'unknown' ? 'Okänt datum' : formatDate(dateStr);
+    const isToday = dateStr !== 'unknown' && dateStr === todayStockholmDate();
+    const id = `dag-${dateStr}`;
+
+    return `
+      <section class="day-group" aria-labelledby="${id}">
+        <h3 class="day-header" id="${id}">
+          <span class="day-name">${escapeHtml(label)}</span>
+          ${isToday ? '<span class="day-today">Idag</span>' : ''}
+        </h3>
+        ${games.map(game => renderGameCard(game)).join('')}
+      </section>
+    `;
   }
 
   /**
@@ -742,18 +758,16 @@
     };
   }
 
-  function renderGameCard(game, dateLabel, isToday) {
+  function renderGameCard(game) {
     const color = isValidCssColor(game.teamColor) ? game.teamColor : '#6B7280';
     const timeStr = formatTime(game.start, game.end);
     const safeUrl = sanitizeUrl(game.url);
     // A near-white kit ("Vit") needs an outlined badge and strip; measure the
     // colour instead of matching '#ffffff', so a paper-white token works too.
     const contrastAttr = isLightColor(color) ? ' data-contrast="light"' : '';
-    const dateText = dateLabel && isToday ? `Idag · ${dateLabel}` : dateLabel;
-    const dateMeta = dateText
-      ? `<span class="meta-date">${escapeHtml(dateText)}</span>` +
-        `<span class="meta-sep" aria-hidden="true">·</span>`
-      : '';
+    // The day header states the date; repeating it in every row was the part
+    // that made the grouping unreadable.
+    const dateMeta = '';
     // Absolute timestamps for the live-state interval (timezone-correct vs Date.now())
     const startMs = game.start ? new Date(game.start).getTime() : '';
     const endMs = game.end ? new Date(game.end).getTime() : '';

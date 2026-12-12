@@ -110,7 +110,11 @@
 }
 
 html {
-  overflow-x: hidden;
+  /* `hidden` makes the element a scroll container, which silently disables
+     position: sticky for every descendant (the header, the filter bar and the
+     day headers were all inert). `clip` still prevents sideways scroll without
+     creating a scrollport. */
+  overflow-x: clip;
   scroll-padding-top: 80px;
 }
 
@@ -120,7 +124,7 @@ body {
   color: var(--text-1);
   line-height: 1.5;
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
   overscroll-behavior-x: none;
 }
 
@@ -1961,4 +1965,82 @@ html.dark-mode .result-chip.is-win {
 .game-card:focus-within {
   outline: 2px solid var(--berry);
   outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------------------
+   Day grouping — a sticky date that stays while its day scrolls
+   --------------------------------------------------------------------------- */
+
+:root {
+  /* Pinned flush under the app header (64px); on desktop the filter bar adds
+     another 96px. The padding below keeps the text off the edge while the
+     background covers whatever scrolls beneath. */
+  --day-header-top: 64px;
+}
+
+.games-container {
+  gap: var(--spacing-lg);
+}
+
+.day-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.day-header {
+  position: sticky;
+  top: var(--day-header-top);
+  z-index: 5;
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-sm);
+  margin: 0;
+  padding: 10px 4px 8px;
+  background: var(--bg-page);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-1);
+  scroll-margin-top: calc(var(--day-header-top) + 8px);
+}
+
+.day-name::first-letter {
+  /* Capitalise the weekday only: Swedish keeps "dec." lower-case. */
+  text-transform: uppercase;
+}
+
+.day-today {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: var(--radius-full);
+  background: var(--berry);
+  color: #FFFFFF;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+@media (min-width: 1025px) {
+  :root {
+    /* header 64 + sticky filter 96 */
+    --day-header-top: 160px;
+  }
+}
+
+/* Phones: the filter scrolls away so only one bar stays pinned. Three sticky
+   layers (header + filter + day) would eat a third of the screen. */
+@media (max-width: 640px) {
+  .filter-section {
+    position: static;
+  }
+
+  .day-header {
+    font-size: 13px;
+    padding: 6px 2px;
+  }
 }
