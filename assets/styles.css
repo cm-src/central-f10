@@ -1214,7 +1214,10 @@ body {
 
   .game-card-right {
     width: 100%;
-    justify-content: space-between;
+    /* Right-align the cluster whether it holds a badge alone or a result chip
+       plus a badge: space-between spread one badge to the left edge and put a
+       scored row's badge at the right, so the marker wandered between rows. */
+    justify-content: flex-end;
   }
 
   .team-badge {
