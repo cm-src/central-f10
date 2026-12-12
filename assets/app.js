@@ -153,10 +153,10 @@
   /**
    * Render the timestamp in Swedish timezone.
    *
-   * It reports the last time the schedule *changed*, not the last time the
-   * pipeline ran: the generator skips writing when the games array is
-   * unchanged, so in a quiet week this correctly stays days old. The label says
-   * so — "Uppdaterad" would imply a freshness guarantee the file cannot make.
+   * It reports the last time the schedule *changed* — a new game, a moved one,
+   * or a result that just came in — not the last time the pipeline ran. The
+   * generator skips writing when the games array is unchanged, so the sentence
+   * is literally true: an update happened at that moment.
    */
   function renderUpdated() {
     if (!updatedText || !updatedTimestamp) return;
@@ -167,7 +167,7 @@
       day: 'numeric', month: 'short', year: 'numeric',
       hour: '2-digit', minute: '2-digit'
     }).format(date);
-    updatedText.textContent = `Senast ändrad ${formatted}`;
+    updatedText.textContent = `Spelschemat uppdaterades ${formatted}`;
   }
 
   /**

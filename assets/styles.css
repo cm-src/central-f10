@@ -1061,8 +1061,7 @@ body {
   }
 
   .filter-right {
-    flex: 1 1 0;
-    min-width: 0;
+    flex: 0 0 auto;
     width: auto;
     order: 3;
     gap: 0;
@@ -1074,7 +1073,8 @@ body {
   }
 
   .segment {
-    flex: 1;
+    flex: 1 1 auto;
+    min-width: 0;
     font-size: 13px;
   }
 
@@ -2159,4 +2159,27 @@ html.dark-mode .result-chip.is-win {
   margin: -4px 0 var(--spacing-md);
   font-size: 13px;
   color: var(--text-2);
+}
+
+/* Very narrow phones (≤380px): the team select and the date toggle share a row,
+   and "Kommande" needs the padding back to fit without clipping. */
+@media (max-width: 380px) {
+  .filter-container {
+    gap: var(--spacing-sm);
+  }
+
+  .date-segmented {
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .segment {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
+  .team-select {
+    font-size: 12.5px;
+    --select-pad-r: 26px;
+  }
 }
