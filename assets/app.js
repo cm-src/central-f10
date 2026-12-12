@@ -92,12 +92,11 @@
    * Apply theme to document
    */
   function applyTheme(theme) {
-    const body = document.body;
-    body.classList.remove('dark-mode');
-
-    if (theme === 'dark') {
-      body.classList.add('dark-mode');
-    }
+    // The class lives on <html>: theme-init.js sets it before first paint, and
+    // the CSS tokens hang off that element.
+    const root = document.documentElement;
+    root.classList.toggle('dark-mode', theme === 'dark');
+    root.style.colorScheme = theme === 'dark' ? 'dark' : 'light';
     // Light mode is default (no class needed)
 
     // Update toggle button state
@@ -517,36 +516,57 @@
   }
 
   /**
-   * Render a date group
+   * Render a date group.
+   *
+   * A day with one game gets no divider — the date rides on the card, which is
+   * what removes ~1 100px of "group of one" ceremony. The heading outline stays
+   * whole either way: multi-game days get a visible h3, single-game days a
+   * screen-reader-only one.
    */
   function renderDateGroup(dateStr, games) {
     const dateLabel = formatDate(dateStr);
-    const gamesHtml = games.map(renderGameCard).join('');
-    // Mark today's group (group key is the venue date; compare to today in Stockholm)
     const isToday = dateStr !== 'unknown' && dateStr === todayStockholmDate();
     const todayBadge = isToday ? '<span class="date-today-badge">Idag</span>' : '';
 
+    if (games.length === 1) {
+      return `
+        <section class="day-group is-single">
+          <h3 class="visually-hidden">${dateLabel}</h3>
+          ${renderGameCard(games[0], dateLabel)}
+        </section>
+      `;
+    }
+
     return `
-      <div class="date-divider${isToday ? ' is-today' : ''}">
-        <div class="date-line"></div>
-        <span class="date-text">${dateLabel}</span>
-        ${todayBadge}
-        <div class="date-line"></div>
-      </div>
-      ${gamesHtml}
+      <section class="day-group">
+        <div class="date-divider${isToday ? ' is-today' : ''}">
+          <div class="date-line"></div>
+          <h3 class="date-text">${dateLabel}</h3>
+          ${todayBadge}
+          <div class="date-line"></div>
+        </div>
+        ${games.map(game => renderGameCard(game)).join('')}
+      </section>
     `;
   }
 
   /**
    * Render a game card
+   *
+   * @param {object} game - Game record from games.json
+   * @param {string} [dateLabel] - Shown inline for single-game days, which carry
+   *   no divider of their own.
    */
-  function renderGameCard(game) {
+  function renderGameCard(game, dateLabel) {
     const color = isValidCssColor(game.teamColor) ? game.teamColor : '#6B7280';
     const timeStr = formatTime(game.start, game.end);
     const safeUrl = sanitizeUrl(game.url);
-    // Normalize for case-insensitive contrast checks (isValidCssColor allows uppercase hex)
-    const c = color.toLowerCase();
-    const contrastAttr = c === '#ffffff' ? ' data-contrast="white"' : c === '#fec225' ? ' data-contrast="light"' : '';
+    // A near-white kit ("Vit") needs an outlined badge and strip; measure the
+    // colour instead of matching '#ffffff', so a paper-white token works too.
+    const contrastAttr = isLightColor(color) ? ' data-contrast="light"' : '';
+    const dateMeta = dateLabel
+      ? `<span class="meta-date">${escapeHtml(dateLabel)}</span><span class="meta-sep" aria-hidden="true">·</span>`
+      : '';
     // Absolute timestamps for the live-state interval (timezone-correct vs Date.now())
     const startMs = game.start ? new Date(game.start).getTime() : '';
     const endMs = game.end ? new Date(game.end).getTime() : '';
@@ -556,7 +576,7 @@
         <div class="team-strip"></div>
         <div class="game-card-content">
           <div class="game-card-left">
-            <h3 class="game-title">${escapeHtml(game.game)}</h3>
+            <h4 class="game-title">${escapeHtml(game.game)}</h4>
             <div class="game-meta">
               <div class="meta-item">
                 <a href="${buildGoogleMapsSearchUrl(game.location)}" target="_blank" rel="noopener noreferrer" class="location-link" aria-label="Öppna ${escapeHtml(game.location)} i Google Maps" title="Öppna i Google Maps">
@@ -566,7 +586,7 @@
               </div>
               <div class="meta-item">
                 <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                <span class="meta-text">${timeStr}</span>
+                ${dateMeta}<span class="meta-text">${timeStr}</span>
               </div>
             </div>
           </div>
@@ -640,11 +660,29 @@
   }
 
   /**
-   * Validate a CSS color value for safe inline style injection.
-   * Only allows 6-digit hex colors (e.g. #550f38).
+   * Validate a CSS colour for safe inline style injection.
+   * Only allows 6-digit hex colours (e.g. #6E1A48).
    */
   function isValidCssColor(value) {
     return /^#[0-9A-Fa-f]{6}$/.test(value);
+  }
+
+  /**
+   * Perceived brightness test for kit colours: "Vit" and other near-white kits
+   * need an outlined strip/badge, because a white marker on a white card is
+   * invisible. WCAG relative luminance with a threshold that puts #FBF9F7 and
+   * #FFFFFF on the light side and every saturated kit on the dark side.
+   */
+  function isLightColor(hex) {
+    if (!isValidCssColor(hex)) return false;
+    const toLinear = (c) => {
+      const v = parseInt(c, 16) / 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    };
+    const r = toLinear(hex.slice(1, 3));
+    const g = toLinear(hex.slice(3, 5));
+    const b = toLinear(hex.slice(5, 7));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.6;
   }
 
   /**

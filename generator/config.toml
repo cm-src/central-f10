@@ -6,12 +6,12 @@
 # Note: Profixio URLs contain signatures that may expire.
 # If downloads fail with 403, refresh URLs from e.g. Profixio UI.
 #
-# Team Colors:
-#   #550f38 - Club burgundy (Vinröd)
-#   #fec225 - Club gold (Gul)
-#   #00072e - SBBF blue
-#   #000000 - Black
-#   #ffffff - White
+# Team Colors (assigned from a fixed palette so teams stay distinguishable in
+# both themes; two teams must never share a colour):
+#   #6E1A48 - berry      (Vinröd, the kit colour)
+#   #FBF9F7 - paper      (Vit: rendered as an outlined marker, not a fill)
+#   #A8562A - rust
+#   #3F5D7A - slate,  #2F6B4F - green,  #6B4C8A - violet,  #2B6E7A - teal
 
 # Field Reference:
 # ----------------
@@ -58,7 +58,7 @@ filename = "f10vinrod.ics"
 team_name = "F10 Vinröd"
 team_slug = "f10vinrod"
 team_display = "DU17 VR"
-team_color = "#550f38"
+team_color = "#6E1A48"
 
 [[ics.files]]
 # Team: Central F10 Vit
@@ -67,7 +67,7 @@ filename = "f10vit.ics"
 team_name = "F10 Vit"
 team_slug = "f10gul"
 team_display = "DU17 Vit"
-team_color = "#ffffff"
+team_color = "#FBF9F7"
 
 [[ics.files]]
 # Team: Central DU19 Vinröd
@@ -76,4 +76,4 @@ filename = "du19vinrod.ics"
 team_name = "DU19 Vinröd"
 team_slug = "du19vinrod"
 team_display = "DU19 VR"
-team_color = "#550f38"
+team_color = "#A8562A"

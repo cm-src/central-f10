@@ -4,9 +4,8 @@
   "description": "Matchschema för Central Basket F10/F11",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FAFAFA",
-  "theme_color": "#550f38",
-  "orientation": "portrait-primary",
+  "background_color": "#FBF9F7",
+  "theme_color": "#1C1520",
   "icons": [
     {
       "src": "/assets/favicon-32x32.png",

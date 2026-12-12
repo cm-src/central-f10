@@ -15,7 +15,8 @@
 
   <!-- PWA -->
   <link rel="manifest" href="./assets/manifest.json">
-  <meta name="theme-color" content="#550f38">
+  <meta name="theme-color" content="#1C1520">
+  <meta name="color-scheme" content="light dark">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -30,7 +31,9 @@
        with zero CLS (font-display: optional in styles.css). -->
   <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/inter-latin.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/outfit-latin.woff2" crossorigin>
-  <link rel="stylesheet" href="./assets/styles.css?v=20261212">
+  <link rel="stylesheet" href="./assets/styles.css?v=20261213">
+  <!-- Sets the theme class before first paint (CSP: no inline scripts). -->
+  <script src="./assets/theme-init.js?v=20261213"></script>
 </head>
 <body>
   <!-- Header -->
@@ -133,11 +136,15 @@
       </div>
       <div class="footer-divider"></div>
       <div class="footer-bottom">
-        <p class="footer-copy">© 2026 C. Mathlin - MIT License</p>
+        <p class="footer-copy">Fristående lagsida för F10 i Central Basket — inte en officiell kanal från föreningen.</p>
+        <div class="footer-meta">
+          <span class="club-chip">Central Basket</span>
+          <a href="https://github.com/cm-src/matchschema" rel="noopener noreferrer">Källkod (MIT)</a>
+        </div>
       </div>
     </div>
   </footer>
 
-  <script src="./assets/app.js?v=20261212"></script>
+  <script src="./assets/app.js?v=20261213"></script>
 </body>
 </html>

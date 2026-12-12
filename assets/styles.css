@@ -25,12 +25,17 @@
 }
 
 :root {
-  /* Brand Colors - Official club colors */
-  --vinrod: #550f38;
-  --vinrod-dark: #440C2D;
-  --vinrod-light: #661243;
-  --gul: #fec225;
-  --gul-dark: #E8A801;
+  /* Brand — the team's own values, not the club's swatches.
+     Same berry family as the kit; the club's #550f38/#fec225 appear only in
+     the footer credit chip, never as chrome. */
+  --berry: #6E1A48;
+  --berry-dark: #521236;
+  --berry-light: #8A2A5C;
+  --sand: #E9B872;
+  --sand-dark: #D9A45C;
+  --club: #550f38;
+  /* berry for text and outlines; --berry itself is for fills under white text */
+  --berry-text: var(--berry);
 
   /* Neutral Colors */
   --neutral-50: #FAFAFA;
@@ -75,26 +80,27 @@
   --btn-height: 48px;
   --btn-pad-x: 20px;
 
-  /* Semantic tokens — swapped once for dark mode (see body.dark-mode block).
+  /* Semantic tokens — swapped once for dark mode (see html.dark-mode block).
      Each light value matches the literal it replaces; each dark value matches
      the previous per-component dark override, so the swap is value-preserving. */
-  --bg-page: var(--neutral-50);
-  --header-bg: var(--vinrod);
+  --bg-page: #FBF9F7;      /* warm paper, not clinical white */
+  --header-bg: #1C1520;    /* ink bar: not the club's maroon, and the sand mark reads on it */
+  --header-text: #FBF9F7;
   --surface-1: #FFFFFF;
-  --surface-2: var(--neutral-100);
+  --surface-2: #F4F1EE;
   --surface-active: #FFFFFF;
-  --surface-hover: var(--neutral-200);
-  --footer-bg: var(--neutral-900);
-  --text-1: var(--neutral-900);
-  --text-2: var(--neutral-700);
-  --text-3: var(--neutral-500);
-  --text-muted: var(--neutral-500);
-  --text-placeholder: var(--neutral-400);
-  --border: var(--neutral-200);
-  --border-strong: var(--neutral-300);
-  --border-active: var(--neutral-200);
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.08);
+  --surface-hover: #F0ECE7;
+  --footer-bg: #1C1520;
+  --text-1: #1C1520;
+  --text-2: #5C5560;       /* 6.84:1 on paper */
+  --text-3: #6B6470;
+  --text-muted: #5C5560;
+  --text-placeholder: #8F8894;
+  --border: #E7E1DB;
+  --border-strong: #D8D0C8;
+  --border-active: #D8D0C8;
+  --shadow-sm: 0 1px 2px rgba(28, 21, 32, 0.06), 0 2px 8px rgba(28, 21, 32, 0.04);
+  --shadow-md: 0 4px 16px rgba(28, 21, 32, 0.10);
 }
 
 * {
@@ -105,7 +111,7 @@
 
 html {
   overflow-x: hidden;
-  scroll-padding-top: 100px;
+  scroll-padding-top: 80px;
 }
 
 body {
@@ -118,17 +124,22 @@ body {
   overscroll-behavior-x: none;
 }
 
-/* Header */
+/* Header — a slim ink bar, sticky so the team switch stays reachable. */
 .header {
   background-color: var(--header-bg);
+  color: var(--header-text);
   padding: 0;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom: 1px solid rgba(251, 249, 247, 0.10);
 }
 
 .header-container {
   max-width: var(--container-max);
   margin: 0 auto;
   padding: 0 var(--spacing-3xl);
-  height: 80px;
+  height: 64px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -149,9 +160,10 @@ body {
 
 .header-title {
   font-family: var(--font-display);
-  font-size: 24px;
+  font-size: 20px;
   font-weight: 700;
-  color: #FFFFFF;
+  color: var(--header-text);
+  letter-spacing: -0.01em;
   margin: 0;
 }
 
@@ -161,8 +173,9 @@ body {
   gap: 8px;
   height: var(--btn-height);
   padding: 0 var(--btn-pad-x);
-  background-color: var(--gul);
-  color: var(--vinrod-dark);
+  background-color: transparent;
+  color: var(--header-text);
+  border: 1px solid rgba(251, 249, 247, 0.28);
   text-decoration: none;
   border-radius: var(--radius-sm);
   font-size: 14px;
@@ -172,7 +185,8 @@ body {
 }
 
 .btn-streams:hover {
-  background-color: var(--gul-dark);
+  background-color: rgba(251, 249, 247, 0.12);
+  border-color: rgba(251, 249, 247, 0.45);
 }
 
 .btn-streams:active {
@@ -241,13 +255,13 @@ body {
   display: block;
 }
 
-/* Filter Section */
+/* Filter Section — sticks below the header, not over it. */
 .filter-section {
   background-color: var(--surface-1);
   box-shadow: var(--shadow-sm);
   position: sticky;
-  top: 0;
-  z-index: 100;
+  top: 64px;
+  z-index: 15;
 }
 
 .filter-container {
@@ -326,13 +340,13 @@ body {
 }
 
 .chip-active {
-  background-color: var(--vinrod);
+  background-color: var(--berry);
   color: #FFFFFF;
-  border-color: var(--vinrod);
+  border-color: var(--berry);
 }
 
 .chip-active:hover {
-  background-color: var(--vinrod-light);
+  background-color: var(--berry-light);
 }
 
 /* Team filter dropdown — shown on narrow viewports when there are >2 teams.
@@ -430,7 +444,7 @@ body {
 
 .fav-star:hover,
 .fav-star.is-fav {
-  color: var(--gul);
+  color: var(--sand);
 }
 
 .fav-star svg {
@@ -467,8 +481,8 @@ body {
   height: var(--btn-height);
   width: 44px;
   padding: 0;
-  background: var(--vinrod);
-  border: 1px solid var(--vinrod);
+  background: var(--berry);
+  border: 1px solid var(--berry);
   border-left: none;
   /* Cancel the .filter-chips flex gap (var(--spacing-sm)) and merge the
      shared border so the star fuses flush to the active chip. */
@@ -483,7 +497,7 @@ body {
 
 .filter-chips > .fav-star:hover,
 .filter-chips > .fav-star.is-fav {
-  color: var(--gul);
+  color: var(--sand);
 }
 
 .filter-right {
@@ -574,7 +588,7 @@ body {
 .games-container {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xl);
+  gap: var(--spacing-md);
   /* Push the downloads section + footer below the fold during load so the
      list growing from empty → N cards doesn't shove them downward (CLS).
      240px ≈ sticky filter + section header + main padding above this box.
@@ -588,7 +602,8 @@ body {
   display: flex;
   align-items: center;
   gap: 16px;
-  margin-top: var(--spacing-sm);
+  margin: 0;
+  padding: var(--spacing-md) 0 var(--spacing-sm);
 }
 
 .date-divider:first-child {
@@ -603,11 +618,10 @@ body {
 
 .date-text {
   font-family: var(--font-display);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
-  color: var(--text-3);
-  letter-spacing: 1px;
-  text-transform: uppercase;
+  color: var(--text-2);
+  letter-spacing: 0;
   white-space: nowrap;
 }
 
@@ -616,10 +630,9 @@ body {
   font-family: var(--font-display);
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
   color: #FFFFFF;
-  background: var(--vinrod);
+  background: var(--berry);
   padding: 2px 10px;
   border-radius: var(--radius-full);
   white-space: nowrap;
@@ -647,8 +660,8 @@ body {
 }
 
 /* White team strip is invisible on a white card — add a faint inset outline */
-.game-card[data-contrast="white"] .team-strip {
-  outline: 1px solid var(--neutral-300);
+.game-card[data-contrast="light"] .team-strip {
+  outline: 1px solid var(--border-strong);
   outline-offset: -1px;
 }
 
@@ -657,23 +670,26 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 20px 24px;
+  padding: 10px 20px;
   gap: var(--spacing-lg);
+  min-height: 72px;
 }
 
 .game-card-left {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
   flex: 1;
+  min-width: 0;
 }
 
 .game-title {
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--text-1);
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .game-meta {
@@ -681,6 +697,7 @@ body {
   align-items: center;
   gap: var(--spacing-lg);
   flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .meta-item {
@@ -733,16 +750,12 @@ body {
   color: #FFFFFF;
 }
 
-/* Light background badges need dark text for contrast */
+/* A near-white kit ("Vit") gets a ghost badge: a filled white pill would be
+   invisible on a white card and unreadable as text. */
 .team-badge[data-contrast="light"] {
-  color: var(--vinrod-dark);
-}
-
-/* White team gets ghost/outline badge — visible on any background */
-.team-badge[data-contrast="white"] {
   background: transparent;
-  color: var(--vinrod-dark);
-  border: 2px solid var(--vinrod);
+  color: var(--berry);
+  border: 2px solid var(--berry);
 }
 
 /* "Pågår" live badge — hidden unless the card's start–end window contains now */
@@ -753,8 +766,8 @@ body {
   height: 24px;
   padding: 0 10px;
   border-radius: var(--radius-full);
-  background: rgba(85, 15, 56, 0.08);
-  color: var(--vinrod);
+  background: rgba(110, 26, 72, 0.10);
+  color: var(--berry);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.5px;
@@ -769,7 +782,7 @@ body {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--vinrod);
+  background: var(--berry);
   animation: live-pulse 1.4s ease-in-out infinite;
 }
 
@@ -898,7 +911,7 @@ body {
 .btn-clear {
   height: var(--btn-height);
   padding: 0 28px;
-  background-color: var(--vinrod);
+  background-color: var(--berry);
   color: #FFFFFF;
   border: none;
   border-radius: var(--radius-sm);
@@ -910,7 +923,7 @@ body {
 }
 
 .btn-clear:hover {
-  background-color: var(--vinrod-light);
+  background-color: var(--berry-light);
 }
 
 /* Footer */
@@ -970,7 +983,9 @@ body {
 
 .footer-copy {
   font-size: 13px;
-  color: var(--text-3);
+  color: var(--text-dark-secondary);
+  line-height: 1.6;
+  max-width: 52ch;
 }
 
 /* Responsive - Tablet */
@@ -1117,16 +1132,24 @@ body {
   }
 
   .section-title {
+    flex: 0 1 auto;
+    font-size: 22px;
+  }
+
+  .section-title-group {
     flex: 1 1 100%;
-    font-size: 24px;
+    gap: var(--spacing-sm);
   }
 
   .match-count {
-    font-size: 14px;
+    font-size: 13px;
+    white-space: nowrap;
   }
 
   .updated-text {
+    flex: 1 1 100%;
     font-size: 12px;
+    order: 3;
   }
 
   .games-container {
@@ -1144,8 +1167,8 @@ body {
   .game-card-content {
     flex-direction: column;
     align-items: flex-start;
-    padding: 14px;
-    gap: 10px;
+    padding: 12px;
+    gap: 8px;
   }
 
   .game-card-left {
@@ -1174,8 +1197,8 @@ body {
   }
 
   .btn-details {
-    height: 48px;
-    padding: 0 16px;
+    height: 40px;
+    padding: 0 14px;
     font-size: 12px;
   }
 
@@ -1184,8 +1207,7 @@ body {
   }
 
   .date-text {
-    font-size: 13px;
-    letter-spacing: 0.5px;
+    font-size: 12px;
   }
 
   .footer-container {
@@ -1215,6 +1237,7 @@ body {
 
   /* Reserve space for filter section in landscape */
   .filter-section {
+    top: 56px; /* header is 56px here, not 64px */
     min-height: 88px; /* 40px search + 40px segmented + 8px padding (single row layout) */
   }
 
@@ -1345,51 +1368,54 @@ body {
    Swaps the semantic tokens; components pick up the new values automatically.
    Only cases that don't fit a shared token (brand colors, live indicator)
    are spelled out explicitly below. */
-body.dark-mode {
-  --bg-page: var(--bg-dark);
-  --header-bg: var(--vinrod-dark);
-  --surface-1: var(--bg-dark-elevated);
-  --surface-2: var(--neutral-800);
-  --surface-active: var(--neutral-700);
-  --surface-hover: var(--neutral-700);
-  --footer-bg: var(--bg-dark);
-  --text-1: var(--text-dark-primary);
-  --text-2: var(--text-dark-secondary);
-  --text-3: var(--text-dark-secondary);
-  --text-muted: var(--text-dark-secondary);
-  --text-placeholder: var(--neutral-500);
-  --border: var(--neutral-700);
-  --border-strong: var(--neutral-600);
-  --border-active: var(--neutral-600);
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.2);
-  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.3);
+html.dark-mode {
+  --bg-page: #151217;
+  --berry-text: #D98CB4;   /* 7.1:1 on the dark surface */
+  --header-bg: #1B161F;
+  --header-text: #EDE8EF;
+  --surface-1: #1E1A20;
+  --surface-2: #262129;
+  --surface-active: #332D36;
+  --surface-hover: #262129;
+  --footer-bg: #100D12;
+  --text-1: #EDE8EF;
+  --text-2: #C9C2CE;
+  --text-3: #C9C2CE;
+  --text-muted: #C9C2CE;
+  --text-placeholder: #8A8290;
+  --border: #332D36;
+  --border-strong: #453D4A;
+  --border-active: #453D4A;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
 
   background-color: var(--bg-page);
   color: var(--text-1);
 }
 
 /* segment:hover brightens to primary text in dark mode (no shared token) */
-body.dark-mode .segment:hover {
+html.dark-mode .segment:hover {
   color: var(--text-dark-primary);
 }
 
-/* White team's ghost badge and strip outline use brand colors, not neutrals */
-body.dark-mode .team-badge[data-contrast="white"] {
-  color: var(--text-dark-primary);
-  border-color: var(--text-dark-secondary);
+/* Light kits need the lighter berry on a dark card */
+html.dark-mode .team-badge[data-contrast="light"] {
+  color: var(--berry-text);
+  border-color: var(--berry-text);
 }
 
-body.dark-mode .game-card[data-contrast="white"] .team-strip {
-  outline-color: var(--neutral-700);
+html.dark-mode .game-card[data-contrast="light"] .team-strip {
+  outline-color: var(--border-strong);
 }
 
 /* "Pågår" live indicator uses a soft mauve in dark mode for contrast */
-body.dark-mode .live-badge {
+html.dark-mode .live-badge {
   background: rgba(255, 255, 255, 0.08);
-  color: #f0b8d0;
+  color: var(--berry-text);
 }
 
-body.dark-mode .live-dot {
+html.dark-mode .live-dot {
   background: #f0b8d0;
 }
 
@@ -1404,14 +1430,14 @@ body.dark-mode .live-dot {
 .btn-theme-toggle:focus-visible,
 .btn-clear:focus-visible,
 .download-link:focus-visible {
-  outline: 2px solid var(--vinrod);
+  outline: 2px solid var(--berry);
   outline-offset: 2px;
 }
 
 /* Search field: ring wraps the whole pill (the input is nested inside it).
    Without this the ring hugs the inner input and reads as an "inner border". */
 .search-field:focus-within {
-  outline: 2px solid var(--vinrod);
+  outline: 2px solid var(--berry);
   outline-offset: 2px;
 }
 
@@ -1463,7 +1489,83 @@ body.dark-mode .live-dot {
   to { opacity: 0; transform: translateX(-50%) translateY(8px); }
 }
 
-body.dark-mode .toast {
+html.dark-mode .toast {
   background-color: var(--neutral-100);
   color: var(--neutral-900);
+}
+
+/* ---------------------------------------------------------------------------
+   Phase 0 additions
+   --------------------------------------------------------------------------- */
+
+/* Day groups are sections with an h3 now, so heading navigation reaches dates. */
+.day-group {
+  display: flex;
+  flex-direction: column;
+  scroll-margin-top: 80px;
+}
+
+/* A single-game day needs no divider: the date rides on the card itself. */
+.meta-date {
+  color: var(--text-2);
+  font-weight: 500;
+}
+
+.meta-sep {
+  color: var(--border-strong);
+  margin: 0 -4px;
+}
+
+/* Screen-reader-only date for single-game days, so the heading outline is whole. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Footer carries the relationship, not a personal name. */
+.footer-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-md);
+  margin-top: var(--spacing-sm);
+  font-size: 12px;
+  color: var(--text-dark-secondary);
+}
+
+.footer-meta a {
+  color: inherit;
+  text-underline-offset: 2px;
+}
+
+/* The club swatch appears exactly once, as a credit — never as chrome. */
+.club-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: var(--radius-full);
+  background: var(--club);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* Touch devices get the comfortable target back, even in dense rows. */
+@media (pointer: coarse) {
+  .btn-details,
+  .team-select {
+    min-height: 44px;
+  }
+  .game-card-content {
+    min-height: 76px;
+  }
 }
