@@ -12,7 +12,12 @@ from zoneinfo import ZoneInfo
 import requests
 from icalendar import Calendar, Event
 
-from central_f10.config import IcsFileEntry, load_ics_files
+from central_f10.config import (
+    IcsFileEntry,
+    ProxyConfig,
+    load_ics_files,
+    load_proxy_config,
+)
 from central_f10.models import GameEvent
 from central_f10.paths import (
     CACHE_DIR,
@@ -65,12 +70,19 @@ def format_swedish_time(dt: datetime | None) -> str | None:
     return swedish.isoformat() if swedish else None
 
 
-def download_ics_files(files: list[IcsFileEntry], save_dir: Path) -> dict[str, bool]:
+def download_ics_files(
+    files: list[IcsFileEntry],
+    save_dir: Path,
+    proxy: ProxyConfig | None = None,
+    token: str = "",
+) -> dict[str, bool]:
     """Download ICS files with retry logic and validation.
 
     Args:
         files: List of ICS file entries with URL and filename.
         save_dir: Directory to save downloaded files.
+        proxy: Optional caching proxy; when set, feeds are fetched through it.
+        token: Bearer token for the proxy.
 
     Returns:
         Dict mapping filename to success status.
@@ -84,7 +96,7 @@ def download_ics_files(files: list[IcsFileEntry], save_dir: Path) -> dict[str, b
         filename = entry.filename
         file_path = save_dir / filename
 
-        success = _download_with_retry(url, file_path)
+        success = _download_with_retry(url, file_path, proxy=proxy, token=token)
         results[filename] = success
 
         if success:
@@ -95,14 +107,64 @@ def download_ics_files(files: list[IcsFileEntry], save_dir: Path) -> dict[str, b
     return results
 
 
-def _download_with_retry(url: str, file_path: Path) -> bool:
-    """Download a file with retry logic and content validation."""
+def _build_request(
+    url: str,
+    filename: str,
+    proxy: ProxyConfig | None,
+    token: str,
+) -> tuple[str, dict[str, str] | None, dict[str, str]]:
+    """Build the request target, query params, and headers for one feed.
+
+    Without a proxy this is the upstream Profixio URL and no extra headers.
+    With one, the request goes to the Worker and the upstream URL travels as the
+    ``upstream`` parameter, validated and cached there.
+    """
+    if proxy is None or not proxy.base_url:
+        return url, None, {}
+
+    target = f"{proxy.base_url.rstrip('/')}/ics/{filename}"
+    headers = {"Authorization": f"Bearer {token}", "Accept": "text/calendar"}
+    return target, {"upstream": url}, headers
+
+
+def _log_cache_state(response: requests.Response, filename: str) -> None:
+    """Surface the proxy's cache state, so stale data is never silent."""
+    cache_state = response.headers.get("X-Cache")
+    if cache_state == "STALE":
+        logger.warning(
+            "%s is stale: the proxy could not reach Profixio (upstream status %s); "
+            "body cached at %s",
+            filename,
+            response.headers.get("X-Upstream-Status", "unknown"),
+            response.headers.get("X-Fetched-At", "unknown"),
+        )
+    elif cache_state:
+        logger.debug("%s served with X-Cache: %s", filename, cache_state)
+
+
+def _download_with_retry(
+    url: str,
+    file_path: Path,
+    proxy: ProxyConfig | None = None,
+    token: str = "",
+) -> bool:
+    """Download a file with retry logic and content validation.
+
+    Errors name the upstream URL, not the proxy URL: that is what an operator
+    has to go and check.
+    """
     attempt = 0
     last_error: Exception | None = None
+    request_url, params, headers = _build_request(url, file_path.name, proxy, token)
 
     while attempt < MAX_RETRIES:
         try:
-            response = requests.get(url, timeout=REQUEST_TIMEOUT)
+            response = requests.get(
+                request_url,
+                params=params,
+                headers=headers,
+                timeout=REQUEST_TIMEOUT,
+            )
 
             if not response.ok:
                 logger.warning(
@@ -116,6 +178,7 @@ def _download_with_retry(url: str, file_path: Path) -> bool:
                 time.sleep(RETRY_BACKOFF**attempt)
                 continue
 
+            _log_cache_state(response, file_path.name)
             content = response.content
 
             if len(content) > MAX_ICS_SIZE:
@@ -385,6 +448,17 @@ def generate_all(
     files = load_ics_files(config_file=config_path)
     logger.info("Loading %d ICS sources from config", len(files))
 
+    proxy = load_proxy_config(config_file=config_path)
+    token = os.environ.get("CALENDAR_PROXY_TOKEN", "").strip()
+    if proxy.base_url and not token:
+        raise RuntimeError(
+            "config.toml sets [proxy].base_url but CALENDAR_PROXY_TOKEN is empty. "
+            "Set the token (repository secret in CI) or clear proxy.base_url to "
+            "download from Profixio directly."
+        )
+    if proxy.base_url:
+        logger.info("Fetching ICS feeds through proxy %s", proxy.base_url)
+
     # Build set of configured filenames (used to clean stale cache files)
     config_filenames: set[str] = {entry.filename for entry in files}
 
@@ -395,17 +469,19 @@ def generate_all(
             cache_file.unlink()
 
     # Download files
-    results = download_ics_files(files, CACHE_DIR)
+    results = download_ics_files(files, CACHE_DIR, proxy=proxy, token=token)
     successful = sum(1 for v in results.values() if v)
     failed = len(results) - successful
 
+    # A single failed feed used to be a warning, which silently dropped that
+    # team from the published schedule. Fail instead: a stale-but-complete site
+    # beats a fresh one that is missing games.
     if failed > 0:
-        logger.warning("%d downloads failed, %d succeeded", failed, successful)
-
-    if successful == 0:
+        failed_names = ", ".join(sorted(n for n, ok in results.items() if not ok))
         raise RuntimeError(
-            "All ICS downloads failed. "
-            "Check URLs in config.toml and network connectivity."
+            f"ICS download failed for {failed_names} "
+            f"({successful}/{len(results)} succeeded). Refusing to publish a "
+            "schedule with missing teams; check the proxy and Profixio."
         )
 
     # Parse only successfully downloaded files. The download result is the

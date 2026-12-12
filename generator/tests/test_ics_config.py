@@ -5,7 +5,12 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from central_f10.config import IcsFileEntry, load_ics_files
+from central_f10.config import (
+    IcsFileEntry,
+    ProxyConfig,
+    load_ics_files,
+    load_proxy_config,
+)
 
 
 def _base_entry_kwargs(**overrides: object) -> dict:
@@ -159,3 +164,64 @@ key = "value"
 
         with pytest.raises(ValueError, match="Config missing required key"):
             load_ics_files(config_file)
+
+
+class TestProxyConfig:
+    """Tests for the optional [proxy] section."""
+
+    def test_defaults_to_direct_downloads(self) -> None:
+        """An empty config means feeds are fetched from Profixio directly."""
+        assert ProxyConfig().base_url == ""
+
+    def test_accepts_https_base_url(self) -> None:
+        """A plain https base URL is valid."""
+        assert (
+            ProxyConfig(base_url="https://proxy.example").base_url
+            == "https://proxy.example"
+        )
+
+    @pytest.mark.parametrize(
+        "base_url,match",
+        [
+            ("proxy.example", "http or https protocol"),
+            ("ftp://proxy.example", "http or https protocol"),
+            ("https://", "valid host"),
+        ],
+    )
+    def test_rejects_invalid_base_url(self, base_url: str, match: str) -> None:
+        """Base URLs must be absolute http(s) URLs."""
+        with pytest.raises(ValidationError, match=match):
+            ProxyConfig(base_url=base_url)
+
+    def test_rejects_unknown_key(self) -> None:
+        """A typo in the [proxy] section is an error, not a silent no-op."""
+        with pytest.raises(ValidationError, match="Extra inputs are not permitted"):
+            ProxyConfig.model_validate({"base_url": "https://proxy.example", "tokn": "x"})
+
+
+class TestLoadProxyConfig:
+    """Tests for load_proxy_config reading config.toml."""
+
+    def test_absent_section_means_no_proxy(self, temp_dir: Path) -> None:
+        """Without a [proxy] section the base_url stays empty."""
+        config_file = temp_dir / "config.toml"
+        config_file.write_text("[ics]\n")
+        assert load_proxy_config(config_file).base_url == ""
+
+    def test_reads_base_url(self, temp_dir: Path) -> None:
+        """The configured base URL is returned."""
+        config_file = temp_dir / "config.toml"
+        config_file.write_text('[proxy]\nbase_url = "https://proxy.example"\n')
+        assert load_proxy_config(config_file).base_url == "https://proxy.example"
+
+    def test_invalid_section_reports_proxy(self, temp_dir: Path) -> None:
+        """Invalid values are reported with their section name."""
+        config_file = temp_dir / "config.toml"
+        config_file.write_text('[proxy]\nbase_url = "nope"\n')
+        with pytest.raises(ValueError, match=r"\[proxy\]"):
+            load_proxy_config(config_file)
+
+    def test_missing_file_raises(self, temp_dir: Path) -> None:
+        """A missing config file raises FileNotFoundError."""
+        with pytest.raises(FileNotFoundError):
+            load_proxy_config(temp_dir / "missing.toml")

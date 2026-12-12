@@ -9,6 +9,26 @@ from central_f10.paths import CONFIG_FILE
 from central_f10.validation import validate_hex_color, validate_http_url
 
 
+class ProxyConfig(BaseModel):
+    """Optional caching proxy in front of the ICS feeds.
+
+    GitHub-hosted runners get HTTP 403 from Profixio's bot protection, so CI
+    fetches through a Cloudflare Worker instead. The Worker's bearer token is
+    never kept here — it comes from the CALENDAR_PROXY_TOKEN environment
+    variable.
+    """
+
+    model_config = {"extra": "forbid"}
+
+    base_url: str = ""
+
+    @field_validator("base_url")
+    @classmethod
+    def validate_base_url(cls, v: str) -> str:
+        """Accept an empty string (direct downloads) or a valid http(s) URL."""
+        return validate_http_url(v, allow_empty=True)
+
+
 class IcsFileEntry(BaseModel):
     """ICS file entry with URL, filename, and team metadata.
 
@@ -84,3 +104,31 @@ def load_ics_files(config_file: Path | None = None) -> list[IcsFileEntry]:
             raise ValueError(f"Entry {i}: {e}") from e
 
     return validated
+
+
+def load_proxy_config(config_file: Path | None = None) -> ProxyConfig:
+    """Load the optional [proxy] section from config.toml.
+
+    Args:
+        config_file: Path to config.toml. Defaults to CONFIG_FILE from paths module.
+
+    Returns:
+        ProxyConfig. ``base_url`` is empty when the section is absent, which
+        means feeds are downloaded from Profixio directly.
+
+    Raises:
+        FileNotFoundError: If config.toml doesn't exist.
+        ValueError: If the [proxy] section has invalid or unknown keys.
+    """
+    config_path = config_file or CONFIG_FILE
+
+    if not config_path.exists():
+        raise FileNotFoundError(f"Config file not found: {config_path}")
+
+    with open(config_path, "rb") as f:
+        config = tomllib.load(f)
+
+    try:
+        return ProxyConfig.model_validate(config.get("proxy", {}))
+    except Exception as e:
+        raise ValueError(f"[proxy]: {e}") from e

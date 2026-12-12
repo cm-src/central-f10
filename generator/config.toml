@@ -33,6 +33,21 @@
 # team_color   - Hex color for UI elements (required)
 #               Used for team strips, badges, and filter chips, e.g. "#550f38"
 
+# Schedule proxy
+# --------------
+# GitHub-hosted runners are challenged by Profixio's bot protection (HTTP 403
+# with cf-mitigated: challenge), so downloads go through a small caching Worker
+# on Cloudflare instead. Source: ~/Projects/profixio-ics-cache
+#
+# base_url    - Worker base URL. Leave empty to download from Profixio directly
+#               (works from a residential connection, e.g. local development).
+#
+# The bearer token is never stored here. It is read from the CALENDAR_PROXY_TOKEN
+# environment variable, which CI provides from a repository secret.
+
+[proxy]
+base_url = "https://proxy.example"
+
 [[ics.files]]
 # Team: Central F10 Vinröd
 url = "https://www.profixio.com/app/api/calendars/teams/1585516/matches.ics?signature=5fa587aaa11e9be20892210e67a301f65cbefa4e3a109497500c45480758f57e"

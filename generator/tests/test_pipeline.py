@@ -880,7 +880,7 @@ class TestGenerateAll:
             ),
             patch("central_f10.data_importer.time.sleep"),
             patch("central_f10.data_importer.ensure_dirs"),
-            pytest.raises(RuntimeError, match="All ICS downloads failed"),
+            pytest.raises(RuntimeError, match="ICS download failed for"),
         ):
             generate_all(config_path=config_file)
 
@@ -924,17 +924,17 @@ class TestGenerateAll:
         ):
             generate_all(config_path=config_file)
 
-    def test_failed_download_does_not_serve_stale_cache(
+    def test_one_failed_download_aborts_without_publishing(
         self,
         temp_dir: Path,
         sample_ics_content: bytes,
         valid_config_toml: str,
     ) -> None:
-        """A failed download must not fall back to its previous cache file.
+        """A single failed feed aborts the run instead of publishing a partial schedule.
 
-        Reproduces the 403-on-expired-signature scenario: team2's download
-        fails, but an older team2.ics is still in the cache dir. The pipeline
-        must parse only successful downloads — never the stale file.
+        Reproduces the 403-on-expired-signature scenario: team2 fails while an
+        older team2.ics still sits in the cache dir. The stale file must never be
+        parsed as fresh data, and a schedule missing one team must not be published.
         """
         config_file = temp_dir / "config.toml"
         config_file.write_text(valid_config_toml)
@@ -970,13 +970,11 @@ class TestGenerateAll:
             patch("central_f10.data_importer.requests.get", side_effect=fake_get),
             patch("central_f10.data_importer.time.sleep"),
             patch("central_f10.data_importer.ensure_dirs"),
+            pytest.raises(RuntimeError, match="team2.ics"),
         ):
             generate_all(config_path=config_file)
 
-        games = json.loads((data_dir / "games.json").read_text("utf-8"))["games"]
-        summaries = {g["game"] for g in games}
-        assert "STALE 2024 GAME" not in summaries, "stale cache was served"
-        assert "Central F10 Vinrod vs Opponent" in summaries, "fresh data missing"
+        assert not (data_dir / "games.json").exists(), "partial schedule was published"
 
     def test_partial_write_failure_leaves_outputs_unchanged(
         self,

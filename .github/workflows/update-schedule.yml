@@ -46,62 +46,11 @@ jobs:
           uv run pytest -q
           uv run ty check src/
 
-      - name: Probe calendar endpoint (diagnostics)
-        # Temporary: separates edge/IP blocking from client-fingerprint blocking
-        # when Profixio answers 403. Read-only, never fails the job.
-        continue-on-error: true
-        working-directory: generator
-        run: |
-          set +e
-          URL=$(uv run python - <<'PY'
-          import tomllib
-          from pathlib import Path
-
-          cfg = tomllib.loads(Path("config.toml").read_text(encoding="utf-8"))
-          print(cfg["ics"]["files"][0]["url"])
-          PY
-          )
-          if [ -z "$URL" ]; then
-            echo "::warning::Probe skipped: could not read an ICS URL from config.toml"
-            exit 0
-          fi
-
-          echo "== probe 1: curl, browser-like UA =="
-          curl -sS -o /tmp/probe-curl.body -D /tmp/probe-curl.headers \
-            -w 'http_code=%{http_code} bytes=%{size_download}\n' \
-            --max-time 30 \
-            -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36' \
-            -H 'Accept: text/calendar,text/plain,*/*' \
-            "$URL"
-          grep -Ei '^(HTTP/|server|content-type|cf-ray|cf-mitigated|x-ratelimit|location)' /tmp/probe-curl.headers || true
-          echo '-- body head --'
-          head -c 300 /tmp/probe-curl.body | tr -d '\r'
-          echo
-
-          echo "== probe 2: python-requests, default UA =="
-          uv run python - "$URL" <<'PY'
-          import sys
-
-          import requests
-
-          response = requests.get(sys.argv[1], timeout=30)
-          print(f"http_code={response.status_code} bytes={len(response.content)}")
-          for key in (
-              "server",
-              "content-type",
-              "cf-ray",
-              "cf-mitigated",
-              "x-ratelimit-limit",
-              "x-ratelimit-remaining",
-          ):
-              if key in response.headers:
-                  print(f"{key}: {response.headers[key]}")
-          print("-- body head --")
-          print(response.text[:300].replace("\r", ""))
-          PY
-
       - name: Generate schedule
         working-directory: generator
+        env:
+          # Bearer token for the caching proxy in [proxy].base_url (config.toml).
+          CALENDAR_PROXY_TOKEN: ${{ secrets.CALENDAR_PROXY_TOKEN }}
         run: uv run app.py
 
       - name: Commit and push changes
