@@ -636,13 +636,8 @@
       return;
     }
 
-    // Group by date
-    const grouped = groupByDate(rows);
-
     // Render HTML
-    gamesContainer.innerHTML = Object.entries(grouped)
-      .map(([date, games]) => renderDateGroup(date, games))
-      .join('');
+    gamesContainer.innerHTML = renderGameList(rows);
 
     // Apply team colors via CSS custom property (CSP-safe: no inline style attributes)
     gamesContainer.querySelectorAll('.game-card').forEach(card => {
@@ -683,42 +678,22 @@
   }
 
   /**
-   * Group games by date
+   * Render one self-contained row per game.
+   *
+   * Every row carries its own date, so a row never depends on a header that has
+   * scrolled away, and there is no rhythm difference between a day with one game
+   * and a day with three. Days are still sorted; they are no longer announced
+   * separately.
    */
-  function groupByDate(games) {
-    const grouped = {};
-    games.forEach(game => {
-      // Venue date (game.start is ISO with Stockholm offset) — grouping by
-      // browser-local date would mislabel games for non-Swedish viewers.
-      const date = game.start ? game.start.slice(0, 10) : 'unknown';
-      if (!grouped[date]) grouped[date] = [];
-      grouped[date].push(game);
-    });
-    return grouped;
+  function renderGameList(games) {
+    return games
+      .map(game => renderGameCard(game, formatDate(game.start.slice(0, 10)), isTodayGame(game)))
+      .join('');
   }
 
-  /**
-   * Render a date group.
-   *
-   * One pattern for every day, one game or six: the date is printed once — on
-   * the group's first row — and a visually hidden h3 carries it for heading
-   * navigation. The centred divider that used to announce multi-game days is
-   * gone; it was a second visual system for the same idea.
-   */
-  function renderDateGroup(dateStr, games) {
-    const dateLabel = formatDate(dateStr);
-    const isToday = dateStr !== 'unknown' && dateStr === todayStockholmDate();
-
-    const rows = games
-      .map((game, index) => renderGameCard(game, index === 0 ? dateLabel : null, isToday))
-      .join('');
-
-    return `
-      <section class="day-group">
-        <h3 class="visually-hidden">${escapeHtml(dateLabel)}</h3>
-        ${rows}
-      </section>
-    `;
+  /** Is this game on today's venue date? */
+  function isTodayGame(game) {
+    return Boolean(game.start) && game.start.slice(0, 10) === todayStockholmDate();
   }
 
   /**
@@ -774,10 +749,9 @@
     // A near-white kit ("Vit") needs an outlined badge and strip; measure the
     // colour instead of matching '#ffffff', so a paper-white token works too.
     const contrastAttr = isLightColor(color) ? ' data-contrast="light"' : '';
-    // Decorative for assistive tech: the group's h3 already announces the date.
     const dateText = dateLabel && isToday ? `Idag · ${dateLabel}` : dateLabel;
     const dateMeta = dateText
-      ? `<span class="meta-date" aria-hidden="true">${escapeHtml(dateText)}</span>` +
+      ? `<span class="meta-date">${escapeHtml(dateText)}</span>` +
         `<span class="meta-sep" aria-hidden="true">·</span>`
       : '';
     // Absolute timestamps for the live-state interval (timezone-correct vs Date.now())
@@ -793,11 +767,11 @@
         </time>
         <div class="game-card-content">
           <div class="game-card-left">
-            <h4 class="game-title">${
+            <h3 class="game-title">${
               safeUrl
                 ? `<a class="row-link" href="${safeUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(game.game)}<span class="visually-hidden"> — matchdetaljer hos Profixio</span></a>`
                 : escapeHtml(game.game)
-            }</h4>
+            }</h3>
             <div class="game-meta">
               <div class="meta-item">
                 <a href="${buildGoogleMapsSearchUrl(game.location)}" target="_blank" rel="noopener noreferrer" class="location-link" aria-label="Öppna ${escapeHtml(game.location)} i Google Maps" title="Öppna i Google Maps">

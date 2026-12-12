@@ -618,47 +618,6 @@ body {
   min-height: calc(100dvh - 240px); /* mobile: accounts for browser chrome */
 }
 
-/* Date Divider */
-.date-divider {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin: 0;
-  padding: var(--spacing-md) 0 var(--spacing-sm);
-}
-
-.date-divider:first-child {
-  margin-top: 0;
-}
-
-.date-line {
-  flex: 1;
-  height: 1px;
-  background-color: var(--border);
-}
-
-.date-text {
-  font-family: var(--font-display);
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-2);
-  letter-spacing: 0;
-  white-space: nowrap;
-}
-
-/* "Idag" pill marks today's date group */
-.date-today-badge {
-  font-family: var(--font-display);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: #FFFFFF;
-  background: var(--berry);
-  padding: 2px 10px;
-  border-radius: var(--radius-full);
-  white-space: nowrap;
-}
-
 /* Game Card */
 .game-card {
   display: flex;
@@ -1226,11 +1185,7 @@ body {
     font-size: 11px;
   }
 
-      .date-text {
-    font-size: 12px;
-  }
-
-  .footer-container {
+        .footer-container {
     padding: var(--spacing-xl) var(--spacing-lg);
   }
 
@@ -1516,15 +1471,6 @@ html.dark-mode .toast {
    Phase 0 additions
    --------------------------------------------------------------------------- */
 
-/* Day groups are sections with an h3 now, so heading navigation reaches dates. */
-.day-group {
-  display: flex;
-  flex-direction: column;
-  scroll-margin-top: 80px;
-}
-
-/* A single-game day needs no divider: the date rides on the card itself. */
-.meta-date {
   color: var(--text-2);
   font-weight: 500;
 }
