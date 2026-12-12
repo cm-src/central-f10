@@ -17,6 +17,8 @@ from central_f10.data_importer import (
     _download_with_retry,
     _is_valid_ics_content,
     _log_cache_state,
+    _match_page_request,
+    _match_score,
     generate_json_payload,
     parse_score,
     resolve_proxy_base_url,
@@ -253,10 +255,13 @@ def _event(gameid: str) -> GameEvent:
     )
 
 
+FIXTURES = Path(__file__).parent / "fixtures"
+
+
 class TestParseScore:
     """Score extraction from a Profixio match page must be strict and fail open."""
 
-    FIXTURE = Path(__file__).parent / "fixtures" / "match_32731016.html"
+    FIXTURE = FIXTURES / "match_32731016.html"
 
     def test_reads_the_final_score(self) -> None:
         score = parse_score(
@@ -337,3 +342,106 @@ class TestResultsInPayload:
     def test_payload_without_scores_is_unchanged(self) -> None:
         payload = json.loads(generate_json_payload([_event("id-1")]))
         assert "score" not in payload["games"][0]
+
+
+class TestMatchScoreRefresh:
+    """A cache HIT without a result must trigger one refresh, not a six-hour wait."""
+
+    def _response(self, body: bytes, cache: str) -> requests.Response:
+        response = requests.Response()
+        response.status_code = 200
+        response._content = body
+        response.headers["X-Cache"] = cache
+        return response
+
+    def test_request_carries_refresh_flag(self) -> None:
+        proxy = ProxyConfig(base_url="https://proxy.example")
+        target, params, headers = _match_page_request(
+            "https://www.profixio.com/app/leagueid1/match/2",
+            "2",
+            proxy,
+            "t",
+            refresh=True,
+        )
+        assert target == "https://proxy.example/match/2"
+        assert params == {
+            "upstream": "https://www.profixio.com/app/leagueid1/match/2",
+            "refresh": "1",
+        }
+        assert headers["Accept"] == "text/html"
+
+    def test_no_refresh_parameter_by_default(self) -> None:
+        proxy = ProxyConfig(base_url="https://proxy.example")
+        _, params, _ = _match_page_request("https://x/1", "1", proxy, "t")
+        assert params == {"upstream": "https://x/1"}
+
+    def test_hit_without_result_retries_once(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        final = (FIXTURES / "match_32731016.html").read_text().encode()
+        responses = [
+            self._response(b"<html>no result</html>", "HIT"),
+            self._response(final, "MISS"),
+        ]
+        calls: list[dict] = []
+
+        def fake_get(url, **kwargs):
+            calls.append(kwargs.get("params") or {})
+            return responses.pop(0)
+
+        monkeypatch.setattr("central_f10.data_importer.requests.get", fake_get)
+
+        score = _match_score(
+            "https://www.profixio.com/app/leagueid1/match/2",
+            "2",
+            "KFUM Örebro Basket",
+            "KFUM Central Basket Vinröd",
+            ProxyConfig(base_url="https://proxy.example"),
+            "t",
+        )
+        assert score == {"home": 40, "away": 129}
+        assert len(calls) == 2
+        assert calls[1].get("refresh") == "1"
+
+    def test_miss_without_result_does_not_retry(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        calls: list[dict] = []
+
+        def fake_get(url, **kwargs):
+            calls.append(kwargs.get("params") or {})
+            return self._response(b"<html>no result</html>", "MISS")
+
+        monkeypatch.setattr("central_f10.data_importer.requests.get", fake_get)
+        score = _match_score(
+            "https://www.profixio.com/app/leagueid1/match/2",
+            "2",
+            "A Lag",
+            "B Lag",
+            ProxyConfig(base_url="https://proxy.example"),
+            "t",
+        )
+        assert score is None
+        assert len(calls) == 1
+
+    def test_hit_with_result_does_not_retry(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        final = (FIXTURES / "match_32731016.html").read_text().encode()
+        calls: list[dict] = []
+
+        def fake_get(url, **kwargs):
+            calls.append(kwargs.get("params") or {})
+            return self._response(final, "HIT")
+
+        monkeypatch.setattr("central_f10.data_importer.requests.get", fake_get)
+        score = _match_score(
+            "https://www.profixio.com/app/leagueid1/match/2",
+            "2",
+            "KFUM Örebro Basket",
+            "KFUM Central Basket Vinröd",
+            ProxyConfig(base_url="https://proxy.example"),
+            "t",
+        )
+        assert score == {"home": 40, "away": 129}
+        assert len(calls) == 1

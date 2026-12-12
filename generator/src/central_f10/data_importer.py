@@ -439,13 +439,63 @@ def _match_page_request(
     match_id: str,
     proxy: ProxyConfig | None,
     token: str,
+    *,
+    refresh: bool = False,
 ) -> tuple[str, dict[str, str] | None, dict[str, str]]:
-    """Proxy or direct request for one Profixio match page."""
+    """Proxy or direct request for one Profixio match page.
+
+    ``refresh`` asks the proxy to bypass its fresh-cache window: a page cached
+    before the scorekeeper entered the result looks identical to a finished one.
+    """
     if proxy is None or not proxy.base_url:
         return url, None, {}
     target = f"{proxy.base_url.rstrip('/')}/match/{match_id}"
     headers = {"Authorization": f"Bearer {token}", "Accept": "text/html"}
-    return target, {"upstream": url}, headers
+    params = {"upstream": url}
+    if refresh:
+        params["refresh"] = "1"
+    return target, params, headers
+
+
+def _match_score(
+    url: str,
+    match_id: str,
+    home: str,
+    away: str,
+    proxy: ProxyConfig | None,
+    token: str,
+) -> dict[str, int] | None:
+    """Score for one played game, retrying once when the cached page is stale.
+
+    A proxy HIT can be up to the match TTL old, and a page fetched minutes after
+    the final whistle often has no result yet. Asking again with ``refresh=1``
+    turns a six-hour wait into a next-run wait.
+    """
+    target, params, headers = _match_page_request(url, match_id, proxy, token)
+    response = requests.get(
+        target, params=params, headers=headers, timeout=RESULTS_TIMEOUT_SECONDS
+    )
+    if response.status_code != 200:
+        logger.warning(
+            "Score lookup for %s returned HTTP %s", match_id, response.status_code
+        )
+        return None
+
+    score = parse_score(response.text, home, away)
+    if score is not None or response.headers.get("x-cache") != "HIT":
+        return score
+
+    logger.info("Cached page for %s has no result yet; asking again", match_id)
+    target, params, headers = _match_page_request(
+        url, match_id, proxy, token, refresh=True
+    )
+    fresh = requests.get(
+        target, params=params, headers=headers, timeout=RESULTS_TIMEOUT_SECONDS
+    )
+    if fresh.status_code != 200:
+        logger.warning("Refresh for %s returned HTTP %s", match_id, fresh.status_code)
+        return None
+    return parse_score(fresh.text, home, away)
 
 
 def collect_scores(
@@ -486,23 +536,7 @@ def collect_scores(
         if not home or not away:
             continue
         try:
-            target, params, headers = _match_page_request(
-                event.url, match_id, proxy, token
-            )
-            response = requests.get(
-                target,
-                params=params,
-                headers=headers,
-                timeout=RESULTS_TIMEOUT_SECONDS,
-            )
-            if response.status_code != 200:
-                logger.warning(
-                    "Score lookup for %s returned HTTP %s",
-                    event.gameid,
-                    response.status_code,
-                )
-                continue
-            score = parse_score(response.text, home, away)
+            score = _match_score(event.url, match_id, home, away, proxy, token)
         except Exception as error:  # noqa: BLE001 - results must never break the run
             logger.warning("Score lookup failed for %s: %s", event.gameid, error)
             continue
