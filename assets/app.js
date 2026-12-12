@@ -722,21 +722,31 @@
   /**
    * Which side of the fixture are we on?
    *
-   * The config's team name ("F10 Vinröd") never appears verbatim in the fixture
-   * ("KFUM Central Basket Vinröd - KFUM Blackebergs IK Röd"), so identity is
-   * decided by shared tokens rather than string containment — "vinrod" is what
-   * ties the two together, and "vit" for the white kit.
+   * The club name is the reliable signal: "Central Vit – Duvbo Vit" is ours on
+   * the left even though both sides say "Vit". Colour words alone are ambiguous
+   * whenever the opponent wears the same colour, which is why several played
+   * games had a score but no chip: the side could not be decided.
    */
+  const CLUB_TOKENS = ['central'];
+
   function sideOfFixture(game) {
     const words = (value) =>
       foldText(value).split(/[^a-z0-9åäö]+/i).filter(word => word.length >= 3);
-    const ours = new Set(words(game.teamFull || ''));
-    if (!ours.size) return null;
 
     const separator = game.game.includes(' - ') ? ' - ' : (game.game.includes(' – ') ? ' – ' : null);
     if (!separator) return null;
-
     const [home, away] = game.game.split(separator, 2);
+
+    // 1. Exactly one side names our club -> that is us.
+    const hasClub = (side) => CLUB_TOKENS.some(token => foldText(side).includes(token));
+    const homeIsClub = hasClub(home);
+    const awayIsClub = hasClub(away);
+    if (homeIsClub !== awayIsClub) return homeIsClub ? 'home' : 'away';
+
+    // 2. Both sides are ours (an internal derby) or neither is named: fall back
+    //    to the team's own words, which then pick out the right side.
+    const ours = new Set(words(game.teamFull || ''));
+    if (!ours.size) return null;
     const overlap = (side) => words(side).filter(word => ours.has(word)).length;
     const homeScore = overlap(home);
     const awayScore = overlap(away);
