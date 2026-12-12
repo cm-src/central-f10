@@ -2044,3 +2044,112 @@ html.dark-mode .result-chip.is-win {
     padding: 6px 2px;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Skip link and print
+   --------------------------------------------------------------------------- */
+
+/* Visible only while focused: keyboard users get past the header in one press. */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--berry);
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-160%);
+  transition: transform 0.15s ease;
+}
+
+.skip-link:focus-visible,
+.skip-link:focus {
+  transform: translateY(0);
+  outline: 2px solid var(--text-1);
+  outline-offset: 2px;
+}
+
+/* main loses its default focus ring once it is a skip target */
+.main-content:focus {
+  outline: none;
+}
+
+/* Print: a schedule on paper, not a screenshot of a website. */
+@media print {
+  .header,
+  .filter-section,
+  .next-match-actions,
+  .downloads-section,
+  .footer,
+  .skip-link,
+  .row-chevron,
+  .live-badge {
+    display: none !important;
+  }
+
+  body {
+    background: #FFFFFF;
+    color: #000000;
+  }
+
+  .content-container {
+    padding: 0;
+    max-width: none;
+  }
+
+  .next-match {
+    border: 1px solid #999999;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+
+  .day-group {
+    break-inside: avoid;
+  }
+
+  /* The sticky header must not overlap the next day on paper */
+  .day-header {
+    position: static;
+    background: none;
+    border-bottom: 1px solid #000000;
+    padding: 8px 0 4px;
+    break-after: avoid;
+  }
+
+  .game-card {
+    box-shadow: none;
+    border: 1px solid #CCCCCC;
+    break-inside: avoid;
+  }
+
+  .game-card-content {
+    padding: 6px 10px;
+    min-height: 0;
+  }
+
+  /* Keep the score readable without colour */
+  .result-chip {
+    background: none;
+    border: 1px solid #000000;
+    color: #000000;
+  }
+
+  .team-badge {
+    border: 1px solid #000000;
+    color: #000000;
+  }
+
+  a {
+    color: #000000;
+    text-decoration: none;
+  }
+
+  /* Do not print the URL after each link */
+  a[href]::after {
+    content: none;
+  }
+}

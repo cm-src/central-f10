@@ -31,11 +31,14 @@
        with zero CLS (font-display: optional in styles.css). -->
   <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/inter-latin.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/outfit-latin.woff2" crossorigin>
-  <link rel="stylesheet" href="./assets/styles.css?v=20261234">
+  <link rel="stylesheet" href="./assets/styles.css?v=20261235">
   <!-- Sets the theme class before first paint (CSP: no inline scripts). -->
-  <script src="./assets/theme-init.js?v=20261234"></script>
+  <script src="./assets/theme-init.js?v=20261235"></script>
 </head>
 <body>
+  <!-- First Tab press lands here instead of walking the header on every visit -->
+  <a class="skip-link" href="#main">Hoppa till innehållet</a>
+
   <!-- Header -->
   <header class="header">
     <div class="header-container">
@@ -82,7 +85,7 @@
   </section>
 
   <!-- Main Content -->
-  <main class="main-content">
+  <main class="main-content" id="main" tabindex="-1">
     <div class="content-container">
       <!-- Next match: the one thing a parent opens the page for. -->
       <section class="next-match is-hidden" id="nextMatch" aria-labelledby="nextMatchLabel">
@@ -177,6 +180,6 @@
     </form>
   </dialog>
 
-  <script src="./assets/app.js?v=20261234"></script>
+  <script src="./assets/app.js?v=20261235"></script>
 </body>
 </html>
