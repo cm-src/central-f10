@@ -15,6 +15,8 @@
   let currentTheme = 'light'; // 'light' or 'dark'
   let liveTimer = null; // "Pågår" refresh interval, paused when tab hidden
   let favoriteTeam = null; // team slug saved as the default landing filter, or null
+  let nextMatchGame = null; // game shown in the hero, or null
+  let countdownTimer = null; // re-labels the hero countdown every minute
 
   // DOM Elements
   const searchInput = document.getElementById('searchInput');
@@ -45,6 +47,7 @@
     try {
       initTheme();
       await loadGames();
+      applyUrlState(); // an explicit link wins over the stored favourite
       applyFavoriteTeam(); // may set currentFilter to the saved favorite team
       attachEventListeners();
       syncFilterUI(); // reflect the favorite as the active filter + render its star
@@ -52,6 +55,7 @@
       renderGames();
       // Refresh live "Pågår" state periodically, only while the tab is visible
       startLiveTimer();
+      startCountdownTimer();
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
           stopLiveTimer();
@@ -256,6 +260,12 @@
       themeToggle.addEventListener('click', toggleTheme);
     }
 
+    const heroIcs = document.getElementById('nextMatchIcs');
+    if (heroIcs) heroIcs.addEventListener('click', downloadNextMatchIcs);
+
+    const heroShare = document.getElementById('nextMatchShare');
+    if (heroShare) heroShare.addEventListener('click', shareNextMatch);
+
     if (downloadTsvBtn) {
       downloadTsvBtn.addEventListener('click', handleDownloadTsv);
     }
@@ -299,6 +309,41 @@
       }
     } else {
       chipsEl.classList.remove('has-overflow');
+    }
+  }
+
+  /**
+   * Filters live in the URL so a parent can bookmark or share a view:
+   * ?lag=du19vinrod, ?datum=alla, ?q=enköping.
+   */
+  function applyUrlState() {
+    const params = new URLSearchParams(location.search);
+
+    const lag = params.get('lag');
+    if (lag && (lag === 'all' || lag === 'mine' || teamExists(lag))) {
+      currentFilter = lag;
+    }
+    if (params.get('datum') === 'alla') {
+      currentDateFilter = 'all';
+    }
+    const q = params.get('q');
+    if (q) {
+      searchQuery = q;
+      if (searchInput) searchInput.value = q;
+    }
+  }
+
+  function syncUrl() {
+    const params = new URLSearchParams();
+    if (currentFilter !== 'all') params.set('lag', currentFilter);
+    if (currentDateFilter !== 'upcoming') params.set('datum', 'alla');
+    const q = String(searchQuery || '').trim();
+    if (q) params.set('q', q);
+
+    const qs = params.toString();
+    const next = `${location.pathname}${qs ? `?${qs}` : ''}`;
+    if (next !== `${location.pathname}${location.search}`) {
+      history.replaceState(null, '', next);
     }
   }
 
@@ -426,6 +471,88 @@
     });
   }
 
+  /** Kickoff-or-end instant of a game, for "is it still ahead of us" checks. */
+  function gameEndMs(game) {
+    const end = game.end ? new Date(game.end).getTime() : NaN;
+    const start = game.start ? new Date(game.start).getTime() : NaN;
+    return isNaN(end) ? start : end;
+  }
+
+  /** Soonest game in the given set that has not finished yet. */
+  function findNextMatch(games) {
+    const now = Date.now();
+    return games
+      .filter(game => game.start && gameEndMs(game) >= now)
+      .sort((a, b) => new Date(a.start) - new Date(b.start))[0] || null;
+  }
+
+  /**
+   * The hero answers "when is the next match?" without scanning. It is hidden
+   * when nothing is ahead, when the next game is more than 60 days away (nothing
+   * to hurry about), or when a filter excludes every upcoming game.
+   */
+  function renderNextMatch() {
+    const hero = document.getElementById('nextMatch');
+    if (!hero) return;
+
+    const game = findNextMatch(getFilteredGames());
+    nextMatchGame = game;
+
+    const farAway = game && new Date(game.start).getTime() - Date.now() > 60 * 24 * 3600 * 1000;
+    if (!game || farAway) {
+      hero.classList.add('is-hidden');
+      return;
+    }
+
+    hero.classList.remove('is-hidden');
+    document.getElementById('nextMatchTitle').textContent = game.game;
+    document.getElementById('nextMatchMeta').textContent =
+      `${formatDate(game.start.slice(0, 10))} · ${formatTime(game.start, game.end)} · ${game.location} · ${game.teamDisplay}`;
+    updateCountdown();
+  }
+
+  function updateCountdown() {
+    const el = document.getElementById('nextMatchCountdown');
+    if (!el) return;
+    el.textContent = nextMatchGame ? formatCountdown(nextMatchGame.start) : '';
+  }
+
+  function startCountdownTimer() {
+    if (countdownTimer) return;
+    countdownTimer = setInterval(updateCountdown, 60000);
+  }
+
+  /** Add just the hero's match to the user's calendar. */
+  function downloadNextMatchIcs() {
+    if (!nextMatchGame) return;
+    const ics = generateICS([nextMatchGame]);
+    downloadBlob(ics, `match-${nextMatchGame.id}.ics`, 'text/calendar;charset=utf-8');
+    showToast('Kalenderfil skapad');
+  }
+
+  /**
+   * Share the next match via the native sheet where it exists, else copy a
+   * deep link that reproduces the current filter.
+   */
+  async function shareNextMatch() {
+    if (!nextMatchGame) return;
+    const text = `${nextMatchGame.game} — ${formatDate(nextMatchGame.start.slice(0, 10))} ` +
+      `${formatTime(nextMatchGame.start, nextMatchGame.end)}, ${nextMatchGame.location}`;
+    const url = `${location.origin}${location.pathname}?lag=${encodeURIComponent(nextMatchGame.team)}`;
+
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: 'Central F10 – matchschema', text, url });
+        return;
+      }
+      await navigator.clipboard.writeText(`${text}\n${url}`);
+      showToast('Länk kopierad');
+    } catch (error) {
+      // The share sheet throws when the user cancels; nothing to report.
+      if (error && error.name !== 'AbortError') console.warn('Share failed:', error);
+    }
+  }
+
   /**
    * Render games
    */
@@ -442,6 +569,8 @@
       // Show empty state, hide downloads (nothing to download)
       emptyState.classList.remove('is-hidden');
       if (downloadsSection) downloadsSection.classList.add('is-hidden');
+      renderNextMatch();
+      syncUrl();
       return;
     }
 
@@ -473,6 +602,10 @@
 
     // Mark any game currently in progress
     updateLiveState();
+
+    // The hero follows the same filter, and the URL mirrors the view
+    renderNextMatch();
+    syncUrl();
   }
 
   /**
@@ -574,6 +707,10 @@
     return `
       <article class="game-card" data-color="${color}"${contrastAttr} data-start="${startMs}" data-end="${endMs}">
         <div class="team-strip"></div>
+        <time class="game-time" datetime="${escapeHtml(game.start || '')}">
+          <span class="game-time-start">${formatClock(game.start)}</span>
+          <span class="game-time-end">${formatClock(game.end)}</span>
+        </time>
         <div class="game-card-content">
           <div class="game-card-left">
             <h4 class="game-title">${escapeHtml(game.game)}</h4>
@@ -586,7 +723,7 @@
               </div>
               <div class="meta-item">
                 <svg class="meta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                ${dateMeta}<span class="meta-text">${timeStr}</span>
+                ${dateMeta}<span class="meta-text meta-time">${timeStr}</span>
               </div>
             </div>
           </div>
@@ -630,6 +767,35 @@
     }).formatToParts(date);
     const get = (type) => parts.find(p => p.type === type)?.value || '';
     return `${get('day')}/${get('month')} ${get('hour')}:${get('minute')}`;
+  }
+
+  /**
+   * Kickoff clock (HH:MM) pinned to Stockholm, for the time rail.
+   */
+  function formatClock(isoString) {
+    if (!isoString) return '';
+    const d = new Date(isoString);
+    if (isNaN(d.getTime())) return '';
+    return d.toLocaleTimeString('sv-SE', {
+      timeZone: 'Europe/Stockholm', hour: '2-digit', minute: '2-digit', hour12: false
+    });
+  }
+
+  /**
+   * Human countdown to a kickoff: "om 25 min", "om 3 tim", "imorgon",
+   * "om 6 dagar". Empty once the match has started.
+   */
+  function formatCountdown(isoString) {
+    const start = new Date(isoString).getTime();
+    if (isNaN(start)) return '';
+    const diff = start - Date.now();
+    if (diff <= 0) return '';
+    const minutes = Math.round(diff / 60000);
+    if (minutes < 60) return `om ${Math.max(minutes, 1)} min`;
+    const hours = Math.round(minutes / 60);
+    if (hours < 24) return `om ${hours} tim`;
+    const days = Math.round(hours / 24);
+    return days === 1 ? 'imorgon' : `om ${days} dagar`;
   }
 
   /**

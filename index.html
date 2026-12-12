@@ -31,9 +31,9 @@
        with zero CLS (font-display: optional in styles.css). -->
   <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/inter-latin.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/outfit-latin.woff2" crossorigin>
-  <link rel="stylesheet" href="./assets/styles.css?v=20261213">
+  <link rel="stylesheet" href="./assets/styles.css?v=20261214">
   <!-- Sets the theme class before first paint (CSP: no inline scripts). -->
-  <script src="./assets/theme-init.js?v=20261213"></script>
+  <script src="./assets/theme-init.js?v=20261214"></script>
 </head>
 <body>
   <!-- Header -->
@@ -80,6 +80,23 @@
   <!-- Main Content -->
   <main class="main-content">
     <div class="content-container">
+      <!-- Next match: the one thing a parent opens the page for. -->
+      <section class="next-match is-hidden" id="nextMatch" aria-labelledby="nextMatchLabel">
+        <p class="next-match-eyebrow">
+          <span id="nextMatchLabel">Nästa match</span>
+          <span class="next-match-countdown" id="nextMatchCountdown"></span>
+        </p>
+        <h2 class="next-match-title" id="nextMatchTitle"></h2>
+        <p class="next-match-meta" id="nextMatchMeta"></p>
+        <div class="next-match-actions">
+          <button class="btn-hero" id="nextMatchIcs" type="button">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            Lägg till i kalender
+          </button>
+          <button class="btn-hero is-ghost" id="nextMatchShare" type="button">Dela</button>
+        </div>
+      </section>
+
       <div class="section-header">
         <div class="section-title-group">
           <h2 class="section-title">Matchschema</h2>
@@ -145,6 +162,6 @@
     </div>
   </footer>
 
-  <script src="./assets/app.js?v=20261213"></script>
+  <script src="./assets/app.js?v=20261214"></script>
 </body>
 </html>

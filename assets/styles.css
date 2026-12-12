@@ -1569,3 +1569,155 @@ html.dark-mode .toast {
     min-height: 76px;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Phase 1 — agenda shell
+   --------------------------------------------------------------------------- */
+
+/* Next-match hero */
+.next-match {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg) var(--spacing-xl);
+  margin-bottom: var(--spacing-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.next-match-eyebrow {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-sm);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--berry-text);
+  margin: 0;
+}
+
+.next-match-countdown {
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  font-weight: 600;
+}
+
+.next-match-title {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text-1);
+  margin: 0;
+}
+
+.next-match-meta {
+  font-size: 14px;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+
+.next-match-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-xs);
+}
+
+.btn-hero {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--berry);
+  border-radius: var(--radius-sm);
+  background: var(--berry);
+  color: #FFFFFF;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.btn-hero:hover {
+  background: var(--berry-dark);
+  border-color: var(--berry-dark);
+}
+
+.btn-hero.is-ghost {
+  background: transparent;
+  color: var(--berry-text);
+  border-color: var(--border-strong);
+}
+
+.btn-hero.is-ghost:hover {
+  background: var(--surface-2);
+  border-color: var(--berry-text);
+}
+
+.btn-hero .icon {
+  width: 15px;
+  height: 15px;
+}
+
+/* Time rail: fixed column so kickoff times line up down the page */
+.game-time {
+  display: none;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  width: 64px;
+  flex-shrink: 0;
+  padding-right: var(--spacing-md);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.game-time-start {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.game-time-end {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+@media (min-width: 1024px) {
+  .game-time {
+    display: flex;
+  }
+  /* The rail replaces the inline time on wide screens */
+  .meta-time {
+    display: none;
+  }
+  .next-match {
+    padding: var(--spacing-xl) var(--spacing-2xl);
+  }
+  .next-match-title {
+    font-size: 28px;
+  }
+}
+
+@media (max-width: 640px) {
+  .next-match {
+    padding: var(--spacing-lg);
+    margin-bottom: var(--spacing-lg);
+  }
+  .next-match-title {
+    font-size: 20px;
+  }
+  .btn-hero {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
