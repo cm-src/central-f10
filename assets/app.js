@@ -179,16 +179,10 @@
   function buildFilterChips() {
     if (!filterChips) return;
 
-    // Extract unique teams with their display names
-    const teamMap = new Map();
-    gamesData.forEach(game => {
-      if (game.team && game.teamDisplay && !teamMap.has(game.team)) {
-        teamMap.set(game.team, game.teamDisplay);
-      }
-    });
+    const teams = sortedTeams();
 
     // With 0–1 teams the filter is redundant (Alla == the only team). Hide it.
-    if (teamMap.size <= 1) {
+    if (teams.length <= 1) {
       filterChips.innerHTML = '';
       filterChips.classList.add('is-hidden');
       chips = document.querySelectorAll('.chip');
@@ -196,7 +190,7 @@
     }
     filterChips.classList.remove('is-hidden');
 
-    if (NARROW_MQ.matches && teamMap.size > 2) {
+    if (NARROW_MQ.matches && teams.length > 2) {
       // Dropdown: "Alla" option first, then one option per team.
       // Wrapped so CSS can draw a theme-aware chevron (select elements don't
       // support ::before/::after).
@@ -209,7 +203,7 @@
       if (followedTeams.size > 0) {
         html += `<option value="mine">Mina lag (${followedTeams.size})</option>`;
       }
-      teamMap.forEach((display, slug) => {
+      teams.forEach(({ slug, display }) => {
         html += `<option value="${escapeHtml(slug)}">${escapeHtml(display)}</option>`;
       });
       html += '<option value="__follow">+ Följ lag…</option>';
@@ -223,7 +217,7 @@
       if (followedTeams.size > 0) {
         html += `<button class="chip chip-mine" data-filter="mine" aria-pressed="false">Mina lag (${followedTeams.size})</button>`;
       }
-      teamMap.forEach((display, slug) => {
+      teams.forEach(({ slug, display }) => {
         html += `<button class="chip" data-filter="${escapeHtml(slug)}" aria-pressed="false">${escapeHtml(display)}</button>`;
       });
       filterChips.innerHTML = html;
@@ -1113,6 +1107,28 @@
     }
   }
 
+  /**
+   * Teams from the schedule, in natural reading order.
+   *
+   * Sorting by slug produced an arbitrary list (du17vit vs du17vinrod puts the
+   * white kit before the maroon one for no reason a parent can see). Sorting by
+   * the display name with a Swedish collator and numeric handling gives
+   * DU17 VR, DU17 Vit, DU19 Gul, DU19 VR, DU19 Vit — grouped by age group,
+   * then by name.
+   */
+  function sortedTeams() {
+    const bySlug = new Map();
+    gamesData.forEach(game => {
+      if (game.team && !bySlug.has(game.team)) {
+        bySlug.set(game.team, game.teamDisplay || game.team);
+      }
+    });
+    const collator = new Intl.Collator('sv-SE', { numeric: true, sensitivity: 'base' });
+    return [...bySlug]
+      .map(([slug, display]) => ({ slug, display }))
+      .sort((a, b) => collator.compare(a.display, b.display));
+  }
+
   /** Is this slug still one of ours? Deep links can name a team that left. */
   function teamExists(slug) {
     return gamesData.some(game => game.team === slug);
@@ -1146,17 +1162,15 @@
   function renderFollowList() {
     const list = document.getElementById('followList');
     if (!list) return;
-    list.innerHTML = teamsInData().size
-      ? [...new Set(gamesData.map(game => game.team))]
-          .map(slug => {
-            const label = teamLabel(slug);
-            return `
+    const teams = sortedTeams();
+    list.innerHTML = teams.length
+      ? teams
+          .map(({ slug, display }) => `
               <label class="follow-option">
                 <input type="checkbox" value="${escapeHtml(slug)}"${isFollowing(slug) ? ' checked' : ''}>
-                <span>${escapeHtml(label)}</span>
+                <span>${escapeHtml(display)}</span>
                 <span class="follow-slug">${escapeHtml(slug)}</span>
-              </label>`;
-          })
+              </label>`)
           .join('')
       : '<p class="follow-hint">Inga lag i schemat.</p>';
   }
