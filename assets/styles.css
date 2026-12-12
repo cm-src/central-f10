@@ -539,9 +539,17 @@ body {
 
 .section-header {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
+  gap: var(--spacing-lg);
   margin-bottom: var(--spacing-xl);
+}
+/* Title and count share a baseline on the left; the timestamp sits right. */
+.section-title-group {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-md);
+  min-width: 0;
 }
 
 .section-title {

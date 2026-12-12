@@ -10,7 +10,7 @@
 // place, so cache-first would freeze them indefinitely. Stale-while-
 // revalidate propagates edits within ~1 visit without manual CACHE_NAME
 // bumps, which are now emergency-only (force-invalidate the whole cache).
-const CACHE_NAME = 'central-basket-v7';
+const CACHE_NAME = 'central-basket-v8';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',

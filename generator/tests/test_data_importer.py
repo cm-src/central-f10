@@ -12,6 +12,7 @@ from central_f10.data_importer import (
     MAX_STALE_AGE_HOURS,
     _build_request,
     _cache_age_hours,
+    _dedupe_location,
     _download_with_retry,
     _is_valid_ics_content,
     _log_cache_state,
@@ -204,3 +205,30 @@ class TestStaleAgeGuard:
         target = temp_dir / "team.ics"
         assert _download_with_retry("https://upstream.example/a.ics", target) is False
         assert not target.exists()
+
+
+class TestDedupeLocation:
+    """Profixio repeats the arena name as the sub-venue; the UI must not."""
+
+    @pytest.mark.parametrize(
+        ("raw", "expected"),
+        [
+            ("Gärdeshallen, Gärdeshallen", "Gärdeshallen"),
+            (
+                "Grimsta sporthall (Vällingby), Grimsta sporthall (Vällingby)",
+                "Grimsta sporthall (Vällingby)",
+            ),
+            (
+                "Tellusborgshallarna 3, Tellusborgshallarna",
+                "Tellusborgshallarna 3, Tellusborgshallarna",
+            ),
+            ("Vinstahallen 2 Bana 1, Vinstahallen 2 Bana 1", "Vinstahallen 2 Bana 1"),
+            ("Liljeholshallen", "Liljeholshallen"),
+            ("", ""),
+            ("  Enskedehallen L  ,  Enskedehallen L ", "Enskedehallen L"),
+            ("Hall A, hall a, Hall B", "Hall A, Hall B"),
+            ("A,,B", "A, B"),
+        ],
+    )
+    def test_dedupe(self, raw: str, expected: str) -> None:
+        assert _dedupe_location(raw) == expected

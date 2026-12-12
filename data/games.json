@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-12T15:46:56.943620+00:00",
+  "updated": "2026-12-12T21:56:41.355238+00:00",
   "timezone": "Europe/Stockholm",
   "games": [
     {
@@ -9,7 +9,7 @@
       "teamFull": "F10 Vinröd",
       "teamColor": "#550f38",
       "game": "KFUM Central Basket Vinröd - KFUM Blackebergs IK Röd",
-      "location": "Gärdeshallen, Gärdeshallen",
+      "location": "Gärdeshallen",
       "start": "2026-09-12T13:45:00+02:00",
       "end": "2026-09-12T15:15:00+02:00",
       "url": "https://www.profixio.com/app/leagueid27812/match/32730956"
@@ -21,7 +21,7 @@
       "teamFull": "F10 Vit",
       "teamColor": "#ffffff",
       "game": "Hässelby HEAT - KFUM Central Basket Vit",
-      "location": "Vinstahallen 2 Bana 1, Vinstahallen 2 Bana 1",
+      "location": "Vinstahallen 2 Bana 1",
       "start": "2026-09-12T17:00:00+02:00",
       "end": "2026-09-12T18:30:00+02:00",
       "url": "https://www.profixio.com/app/leagueid27812/match/32731361"
@@ -33,7 +33,7 @@
       "teamFull": "DU19 Vinröd",
       "teamColor": "#550f38",
       "game": "Fryshuset Svart - Central Vinröd",
-      "location": "Enskedehallen L, Enskedehallen L",
+      "location": "Enskedehallen L",
       "start": "2026-09-14T19:15:00+02:00",
       "end": "2026-09-14T20:45:00+02:00",
       "url": "https://www.profixio.com/app/leagueid27811/match/32731262"
@@ -45,7 +45,7 @@
       "teamFull": "F10 Vinröd",
       "teamColor": "#550f38",
       "game": "Fryshuset Svart - KFUM Central Basket Vinröd",
-      "location": "Hagsätrahallen, Hagsätrahallen",
+      "location": "Hagsätrahallen",
       "start": "2026-09-18T20:00:00+02:00",
       "end": "2026-09-18T21:30:00+02:00",
       "url": "https://www.profixio.com/app/leagueid27812/match/32730958"
@@ -57,7 +57,7 @@
       "teamFull": "DU19 Vinröd",
       "teamColor": "#550f38",
       "game": "Central Vinröd - Alvik grön",
-      "location": "Gärdeshallen, Gärdeshallen",
+      "location": "Gärdeshallen",
       "start": "2026-09-26T16:45:00+02:00",
       "end": "2026-09-26T18:15:00+02:00",
       "url": "https://www.profixio.com/app/leagueid27811/match/32731284"
@@ -69,7 +69,7 @@
       "teamFull": "F10 Vit",
       "teamColor": "#ffffff",
       "game": "KFUM Central Basket Vit - Alvik Vit",
-      "location": "Tellusborgshallarna 3, Tellusborgshallarna 3",
+      "location": "Tellusborgshallarna 3",
       "start": "2026-09-27T17:15:00+02:00",
       "end": "2026-09-27T18:45:00+02:00",
       "url": "https://www.profixio.com/app/leagueid27812/match/32731370"
@@ -81,7 +81,7 @@
       "teamFull": "DU19 Vinröd",
       "teamColor": "#550f38",
       "game": "SBBK DJU19 - Central Vinröd",
-      "location": "Rosenborgsskolan, Rosenborgsskolan",
+      "location": "Rosenborgsskolan",
       "start": "2026-10-03T14:00:00+02:00",
       "end": "2026-10-03T15:30:00+02:00",
       "url": "https://www.profixio.com/app/leagueid27811/match/32731291"
@@ -93,7 +93,7 @@
       "teamFull": "DU19 Vinröd",
       "teamColor": "#550f38",
       "game": "Central Vinröd - AIK",
-      "location": "Gärdeshallen, Gärdeshallen",
+      "location": "Gärdeshallen",
       "start": "2026-10-11T13:45:00+02:00",
       "end": "2026-10-11T15:15:00+02:00",
       "url": "https://www.profixio.com/app/leagueid27811/match/32731353"
@@ -105,7 +105,7 @@
       "teamFull": "F10 Vinröd",
       "teamColor": "#550f38",
       "game": "Tyresö Basket - KFUM Central Basket Vinröd",
-      "location": "Forellhallen, Forellhallen",
+      "location": "Forellhallen",
       "start": "2026-10-11T18:00:00+02:00",
       "end": "2026-10-11T19:30:00+02:00",
       "url": "https://www.profixio.com/app/leagueid27812/match/32730984"
@@ -117,7 +117,7 @@
       "teamFull": "DU19 Vinröd",
       "teamColor": "#550f38",
       "game": "KFUM Blackebergs IK - Central Vinröd",
-      "location": "Grimsta sporthall (Vällingby), Grimsta sporthall (Vällingby)",
+      "location": "Grimsta sporthall (Vällingby)",
       "start": "2026-10-16T18:15:00+02:00",
       "end": "2026-10-16T19:45:00+02:00",
       "url": "https://www.profixio.com/app/leagueid27811/match/32731357"
@@ -129,7 +129,7 @@
       "teamFull": "F10 Vit",
       "teamColor": "#ffffff",
       "game": "KFUM Central Basket Vit - Norrort Basket Svart",
-      "location": "Thorildshallen, Thorildshallen",
+      "location": "Thorildshallen",
       "start": "2026-10-17T12:00:00+02:00",
       "end": "2026-10-17T13:30:00+02:00",
       "url": "https://www.profixio.com/app/leagueid27812/match/32731382"
@@ -141,7 +141,7 @@
       "teamFull": "DU19 Vinröd",
       "teamColor": "#550f38",
       "game": "Central Vinröd - Viby Basket",
-      "location": "Gärdeshallen, Gärdeshallen",
+      "location": "Gärdeshallen",
       "start": "2026-11-08T17:30:00+01:00",
       "end": "2026-11-08T19:00:00+01:00",
       "url": "https://www.profixio.com/app/leagueid27811/match/32731437"
@@ -153,7 +153,7 @@
       "teamFull": "F10 Vit",
       "teamColor": "#ffffff",
       "game": "Duvbo IK - KFUM Central Basket Vit",
-      "location": "Gärdeshallen, Gärdeshallen",
+      "location": "Gärdeshallen",
       "start": "2026-11-15T14:00:00+01:00",
       "end": "2026-11-15T15:30:00+01:00",
       "url": "https://www.profixio.com/app/leagueid27812/match/32731384"
@@ -165,7 +165,7 @@
       "teamFull": "F10 Vit",
       "teamColor": "#ffffff",
       "game": "KFUM Central Basket Vit - Fryshuset Röd",
-      "location": "Thorildshallen, Thorildshallen",
+      "location": "Thorildshallen",
       "start": "2026-11-21T13:45:00+01:00",
       "end": "2026-11-21T15:15:00+01:00",
       "url": "https://www.profixio.com/app/leagueid27812/match/32731389"
@@ -177,7 +177,7 @@
       "teamFull": "DU19 Vinröd",
       "teamColor": "#550f38",
       "game": "Skuru Basket - Central Vinröd",
-      "location": "Nacka Sporthall, Nacka Sporthall",
+      "location": "Nacka Sporthall",
       "start": "2026-11-21T14:00:00+01:00",
       "end": "2026-11-21T15:30:00+01:00",
       "url": "https://www.profixio.com/app/leagueid27811/match/32731438"
@@ -189,7 +189,7 @@
       "teamFull": "F10 Vinröd",
       "teamColor": "#550f38",
       "game": "KFUM Central Basket Vinröd - Uppsala Basket",
-      "location": "Gärdeshallen, Gärdeshallen",
+      "location": "Gärdeshallen",
       "start": "2026-11-29T13:30:00+01:00",
       "end": "2026-11-29T15:00:00+01:00",
       "url": "https://www.profixio.com/app/leagueid27812/match/32731008"
@@ -201,7 +201,7 @@
       "teamFull": "DU19 Vinröd",
       "teamColor": "#550f38",
       "game": "Sollentuna Basket - Central Vinröd",
-      "location": "Sollentuna Sporthall B, Sollentuna Sporthall B",
+      "location": "Sollentuna Sporthall B",
       "start": "2026-11-29T17:00:00+01:00",
       "end": "2026-11-29T18:30:00+01:00",
       "url": "https://www.profixio.com/app/leagueid27811/match/32731447"
@@ -213,7 +213,7 @@
       "teamFull": "F10 Vinröd",
       "teamColor": "#550f38",
       "game": "KFUM Örebro Basket - KFUM Central Basket Vinröd",
-      "location": "Kämpetorpshallen 2, Kämpetorpshallen 2",
+      "location": "Kämpetorpshallen 2",
       "start": "2026-12-06T14:45:00+01:00",
       "end": "2026-12-06T16:15:00+01:00",
       "url": "https://www.profixio.com/app/leagueid27812/match/32731016"
@@ -225,7 +225,7 @@
       "teamFull": "DU19 Vinröd",
       "teamColor": "#550f38",
       "game": "Duvbo Röd - Central Vinröd",
-      "location": "Liljeholmshallen, Liljeholmshallen",
+      "location": "Liljeholmshallen",
       "start": "2026-12-14T18:45:00+01:00",
       "end": "2026-12-14T20:15:00+01:00",
       "url": "https://www.profixio.com/app/leagueid27811/match/32731274"
@@ -237,7 +237,7 @@
       "teamFull": "DU19 Vinröd",
       "teamColor": "#550f38",
       "game": "Central Vinröd - Fryshuset Svart",
-      "location": "Tellusborgshallarna 3, Tellusborgshallarna 3",
+      "location": "Tellusborgshallarna 3",
       "start": "2026-12-18T20:00:00+01:00",
       "end": "2026-12-18T21:30:00+01:00",
       "url": "https://www.profixio.com/app/leagueid27811/match/32731458"
@@ -249,7 +249,7 @@
       "teamFull": "DU19 Vinröd",
       "teamColor": "#550f38",
       "game": "Central Vinröd - Norrköping Dolphins DU 16-19",
-      "location": "Gärdeshallen, Gärdeshallen",
+      "location": "Gärdeshallen",
       "start": "2026-12-19T16:30:00+01:00",
       "end": "2026-12-19T18:00:00+01:00",
       "url": "https://www.profixio.com/app/leagueid27811/match/32731460"
@@ -261,7 +261,7 @@
       "teamFull": "F10 Vit",
       "teamColor": "#ffffff",
       "game": "Alvik Vit - KFUM Central Basket Vit",
-      "location": "Ulvsunda A, Ulvsunda A",
+      "location": "Ulvsunda A",
       "start": "2026-12-20T13:45:00+01:00",
       "end": "2026-12-20T15:15:00+01:00",
       "url": "https://www.profixio.com/app/leagueid27812/match/32731407"
@@ -273,7 +273,7 @@
       "teamFull": "F10 Vinröd",
       "teamColor": "#550f38",
       "game": "KFUM Central Basket Vinröd - Viby Basket",
-      "location": "Konradsbergshallen, Konradsbergshallen",
+      "location": "Konradsbergshallen",
       "start": "2027-01-17T17:15:00+01:00",
       "end": "2027-01-17T18:45:00+01:00",
       "url": "https://www.profixio.com/app/leagueid27812/match/32730998"
@@ -285,7 +285,7 @@
       "teamFull": "F10 Vinröd",
       "teamColor": "#550f38",
       "game": "KFUM Central Basket Vinröd - Alvik Grön",
-      "location": "Gärdeshallen, Gärdeshallen",
+      "location": "Gärdeshallen",
       "start": "2027-01-23T13:45:00+01:00",
       "end": "2027-01-23T15:15:00+01:00",
       "url": "https://www.profixio.com/app/leagueid27812/match/32731032"
@@ -297,7 +297,7 @@
       "teamFull": "F10 Vit",
       "teamColor": "#ffffff",
       "game": "Norrort Basket Svart - KFUM Central Basket Vit",
-      "location": "Fribergahallen, Fribergahallen",
+      "location": "Fribergahallen",
       "start": "2027-01-24T14:00:00+01:00",
       "end": "2027-01-24T15:30:00+01:00",
       "url": "https://www.profixio.com/app/leagueid27812/match/32731419"
@@ -309,7 +309,7 @@
       "teamFull": "F10 Vinröd",
       "teamColor": "#550f38",
       "game": "Norrköping Dolphins DU16-19 - KFUM Central Basket Vinröd",
-      "location": "Åkeshovshallen 2, Åkeshovshallen 2",
+      "location": "Åkeshovshallen 2",
       "start": "2027-01-24T16:00:00+01:00",
       "end": "2027-01-24T17:30:00+01:00",
       "url": "https://www.profixio.com/app/leagueid27812/match/32731036"
@@ -321,7 +321,7 @@
       "teamFull": "F10 Vit",
       "teamColor": "#ffffff",
       "game": "KFUM Central Basket Vit - Duvbo IK",
-      "location": "Thorildshallen, Thorildshallen",
+      "location": "Thorildshallen",
       "start": "2027-01-30T16:45:00+01:00",
       "end": "2027-01-30T18:15:00+01:00",
       "url": "https://www.profixio.com/app/leagueid27812/match/32731423"
@@ -333,7 +333,7 @@
       "teamFull": "DU19 Vinröd",
       "teamColor": "#550f38",
       "game": "Norrköping Dolphins DU 16-19 - Central Vinröd",
-      "location": "Enskedehallen L, Enskedehallen L",
+      "location": "Enskedehallen L",
       "start": "2027-01-31T12:00:00+01:00",
       "end": "2027-01-31T13:30:00+01:00",
       "url": "https://www.profixio.com/app/leagueid27811/match/32731475"
@@ -345,7 +345,7 @@
       "teamFull": "DU19 Vinröd",
       "teamColor": "#550f38",
       "game": "Central Vinröd - Skuru Basket",
-      "location": "Gärdeshallen, Gärdeshallen",
+      "location": "Gärdeshallen",
       "start": "2027-02-06T17:00:00+01:00",
       "end": "2027-02-06T18:30:00+01:00",
       "url": "https://www.profixio.com/app/leagueid27811/match/32731480"
@@ -357,7 +357,7 @@
       "teamFull": "F10 Vit",
       "teamColor": "#ffffff",
       "game": "Fryshuset Röd - KFUM Central Basket Vit",
-      "location": "Tellusborgshallarna 2, Tellusborgshallarna 2",
+      "location": "Tellusborgshallarna 2",
       "start": "2027-02-07T12:15:00+01:00",
       "end": "2027-02-07T13:45:00+01:00",
       "url": "https://www.profixio.com/app/leagueid27812/match/32731427"
@@ -369,7 +369,7 @@
       "teamFull": "F10 Vit",
       "teamColor": "#ffffff",
       "game": "KFUM Central Basket Vit - Hässelby HEAT",
-      "location": "Gärdeshallen, Gärdeshallen",
+      "location": "Gärdeshallen",
       "start": "2027-02-21T17:30:00+01:00",
       "end": "2027-02-21T19:00:00+01:00",
       "url": "https://www.profixio.com/app/leagueid27812/match/32731432"
@@ -381,7 +381,7 @@
       "teamFull": "F10 Vinröd",
       "teamColor": "#550f38",
       "game": "SBBK F11 EF - KFUM Central Basket Vinröd",
-      "location": "Rosenborgsskolan, Rosenborgsskolan",
+      "location": "Rosenborgsskolan",
       "start": "2027-03-20T10:00:00+01:00",
       "end": "2027-03-20T11:30:00+01:00",
       "url": "https://www.profixio.com/app/leagueid27812/match/32731044"
@@ -393,7 +393,7 @@
       "teamFull": "F10 Vinröd",
       "teamColor": "#550f38",
       "game": "Kungsholmen - KFUM Central Basket Vinröd",
-      "location": "Thorildshallen, Thorildshallen",
+      "location": "Thorildshallen",
       "start": "2027-03-21T14:15:00+01:00",
       "end": "2027-03-21T15:45:00+01:00",
       "url": "https://www.profixio.com/app/leagueid27812/match/32731057"
@@ -405,7 +405,7 @@
       "teamFull": "DU19 Vinröd",
       "teamColor": "#550f38",
       "game": "Central Vinröd - SBBK DJU19",
-      "location": "Gärdeshallen, Gärdeshallen",
+      "location": "Gärdeshallen",
       "start": "2027-03-21T17:15:00+01:00",
       "end": "2027-03-21T18:45:00+01:00",
       "url": "https://www.profixio.com/app/leagueid27811/match/32731496"

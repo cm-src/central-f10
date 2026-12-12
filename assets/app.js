@@ -307,7 +307,7 @@
    * Handle search input
    */
   function handleSearch(e) {
-    searchQuery = e.target.value.toLowerCase().trim();
+    searchQuery = e.target.value;
     renderGames();
   }
 
@@ -383,11 +383,27 @@
   }
 
   /**
+   * Fold a string for search: lowercase, strip diacritics (a user typing
+   * "vinrod" must find "Vinröd"), unify dashes and collapse whitespace.
+   * Uses NFD so any accent is stripped, not just the Swedish three.
+   */
+  function foldText(value) {
+    return String(value || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[\u2010-\u2015]/g, '-')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  /**
    * Filter games based on current filters
    */
   function getFilteredGames() {
     // Today's date in Swedish timezone (venue dates in games.json are Europe/Stockholm)
     const todayStockholm = todayStockholmDate();
+    const query = foldText(searchQuery);
 
     return gamesData.filter(game => {
       // Team filter
@@ -400,12 +416,12 @@
         dateMatch = game.start.slice(0, 10) >= todayStockholm;
       }
 
-      // Search filter
-      const searchMatch = !searchQuery ||
-        game.game.toLowerCase().includes(searchQuery) ||
-        game.location.toLowerCase().includes(searchQuery) ||
-        game.teamDisplay.toLowerCase().includes(searchQuery) ||
-        game.teamFull.toLowerCase().includes(searchQuery);
+      // Search filter (folded, so diacritics and dashes do not matter)
+      const searchMatch = !query ||
+        foldText(game.game).includes(query) ||
+        foldText(game.location).includes(query) ||
+        foldText(game.teamDisplay).includes(query) ||
+        foldText(game.teamFull).includes(query);
 
       return teamMatch && dateMatch && searchMatch;
     });
@@ -583,26 +599,32 @@
   }
 
   /**
-   * Format short date (e.g., "16/11 12:45")
+   * Format short date (e.g., "16/11 12:45") pinned to Stockholm, so a viewer
+   * abroad sees venue time rather than their own.
    */
   function formatShortDate(date) {
-    const day = date.getDate();
-    const month = date.getMonth() + 1;
-    const hours = date.getHours().toString().padStart(2, '0');
-    const minutes = date.getMinutes().toString().padStart(2, '0');
-    return `${day}/${month} ${hours}:${minutes}`;
+    const parts = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'Europe/Stockholm',
+      day: '2-digit', month: '2-digit',
+      hour: '2-digit', minute: '2-digit', hour12: false
+    }).formatToParts(date);
+    const get = (type) => parts.find(p => p.type === type)?.value || '';
+    return `${get('day')}/${get('month')} ${get('hour')}:${get('minute')}`;
   }
 
   /**
-   * Format time range
+   * Format time range, pinned to Stockholm. Every date and time on the page
+   * refers to venue time; letting the browser localise the clock while the
+   * date label stays Swedish produced mismatched cards for viewers abroad.
    */
   function formatTime(start, end) {
     if (!start) return 'Tid TBD';
     const startDate = new Date(start);
     const endDate = end ? new Date(end) : null;
+    const opts = { timeZone: 'Europe/Stockholm', hour: '2-digit', minute: '2-digit', hour12: false };
 
-    const startStr = startDate.toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' });
-    const endStr = endDate ? endDate.toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' }) : '';
+    const startStr = startDate.toLocaleTimeString('sv-SE', opts);
+    const endStr = endDate ? endDate.toLocaleTimeString('sv-SE', opts) : '';
 
     return endStr ? `${startStr}–${endStr}` : startStr;
   }
@@ -806,6 +828,48 @@
   }
 
   /**
+   * Format a Date as an iCalendar UTC stamp (YYYYMMDDTHHMMSSZ).
+   * UTC is the only form every client agrees on: a bare TZID reference
+   * without a VTIMEZONE component is ignored by Outlook and some Android
+   * clients, which then shift or float the event.
+   */
+  function formatICSUtc(isoString) {
+    if (!isoString) return '';
+    const d = new Date(isoString);
+    if (isNaN(d.getTime())) return '';
+    const p = (n) => String(n).padStart(2, '0');
+    return `${d.getUTCFullYear()}${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}T` +
+      `${p(d.getUTCHours())}${p(d.getUTCMinutes())}${p(d.getUTCSeconds())}Z`;
+  }
+
+  /**
+   * Fold a content line at 75 octets without splitting a UTF-8 sequence,
+   * as RFC 5545 requires. Continuation lines start with a single space.
+   */
+  function foldICSLine(line) {
+    const encoder = new TextEncoder();
+    if (encoder.encode(line).length <= 75) return line;
+
+    const out = [];
+    let current = '';
+    let bytes = 0;
+    let limit = 75;
+    for (const char of line) {
+      const size = encoder.encode(char).length;
+      if (bytes + size > limit) {
+        out.push(current);
+        current = ' ';
+        bytes = 1;
+        limit = 75;
+      }
+      current += char;
+      bytes += size;
+    }
+    out.push(current);
+    return out.join('\r\n');
+  }
+
+  /**
    * Generate ICS calendar content from games
    */
   function generateICS(games) {
@@ -816,26 +880,28 @@
       'CALSCALE:GREGORIAN',
       'METHOD:PUBLISH'
     ];
+    const dtstamp = formatICSUtc(new Date().toISOString());
 
     for (const game of games) {
       const uid = `central-${game.id}`;
       const summary = escapeICS(`[${game.teamDisplay}] ${game.game}`);
       const location = escapeICS(game.location);
-      const dtstart = formatICSDate(game.start);
-      const dtend = formatICSDate(game.end);
+      const dtstart = formatICSUtc(game.start);
+      const dtend = formatICSUtc(game.end);
 
       lines.push('BEGIN:VEVENT');
       lines.push(`UID:${uid}`);
+      lines.push(`DTSTAMP:${dtstamp}`);
       lines.push(`SUMMARY:${summary}`);
       lines.push(`LOCATION:${location}`);
-      lines.push(`DTSTART;TZID=Europe/Stockholm:${dtstart}`);
-      if (dtend) lines.push(`DTEND;TZID=Europe/Stockholm:${dtend}`);
+      if (dtstart) lines.push(`DTSTART:${dtstart}`);
+      if (dtend) lines.push(`DTEND:${dtend}`);
       if (game.url) lines.push(`URL:${escapeICS(game.url)}`);
       lines.push('END:VEVENT');
     }
 
     lines.push('END:VCALENDAR');
-    return lines.join('\r\n');
+    return lines.map(foldICSLine).join('\r\n');
   }
 
   /**
@@ -851,24 +917,6 @@
         return `${game.teamDisplay}\t${game.game}\t${game.location}\t${start}\t${end}\t${game.url}`;
       });
     return header + '\n' + rows.join('\n');
-  }
-
-  /**
-   * Format date for ICS using Stockholm wall-clock time (YYYYMMDDTHHMMSS).
-   * Uses TZID=Europe/Stockholm so calendar apps show venue time,
-   * not the viewer's local timezone.
-   */
-  function formatICSDate(isoString) {
-    if (!isoString) return '';
-    const date = new Date(isoString);
-    const parts = new Intl.DateTimeFormat('sv-SE', {
-      timeZone: 'Europe/Stockholm',
-      year: 'numeric', month: '2-digit', day: '2-digit',
-      hour: '2-digit', minute: '2-digit', second: '2-digit',
-      hour12: false
-    }).formatToParts(date);
-    const get = (type) => parts.find(p => p.type === type)?.value || '';
-    return `${get('year')}${get('month')}${get('day')}T${get('hour')}${get('minute')}${get('second')}`;
   }
 
   /**

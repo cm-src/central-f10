@@ -130,6 +130,25 @@ def _cache_age_hours(response: requests.Response) -> float | None:
     return (datetime.now(UTC) - fetched).total_seconds() / 3600
 
 
+def _dedupe_location(raw: str) -> str:
+    """Collapse a venue Profixio repeats verbatim.
+
+    Profixio sends "Gärdeshallen, Gärdeshallen" for most venues: the arena and the
+    sub-venue are the same string. Drop later parts that repeat an earlier one
+    (case-insensitively) but keep genuinely different parts, so
+    "Tellusborgshallarna 3, Tellusborgshallarna" survives intact.
+    """
+    parts = [part.strip() for part in raw.split(",")]
+    seen: list[str] = []
+    lowered: set[str] = set()
+    for part in parts:
+        if not part or part.casefold() in lowered:
+            continue
+        lowered.add(part.casefold())
+        seen.append(part)
+    return ", ".join(seen)
+
+
 def _build_request(
     url: str,
     filename: str,
@@ -323,7 +342,7 @@ def read_ical(ics_file: Path, entry: IcsFileEntry) -> list[GameEvent]:
             "game": str(comp.get("SUMMARY", "") or "").strip(),
             "starttm": dtstart.dt if dtstart else None,
             "endtm": dtend.dt if dtend else None,
-            "location": str(comp.get("LOCATION", "") or "").strip(),
+            "location": _dedupe_location(str(comp.get("LOCATION", "") or "")),
             "gameid": gameid,
             "url": url,
         }

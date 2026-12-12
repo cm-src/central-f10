@@ -30,7 +30,7 @@
        with zero CLS (font-display: optional in styles.css). -->
   <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/inter-latin.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/outfit-latin.woff2" crossorigin>
-  <link rel="stylesheet" href="./assets/styles.css">
+  <link rel="stylesheet" href="./assets/styles.css?v=20261212">
 </head>
 <body>
   <!-- Header -->
@@ -78,8 +78,10 @@
   <main class="main-content">
     <div class="content-container">
       <div class="section-header">
-        <h2 class="section-title">Matchschema</h2>
-        <span class="match-count" id="matchCount" aria-live="polite">Laddar...</span>
+        <div class="section-title-group">
+          <h2 class="section-title">Matchschema</h2>
+          <span class="match-count" id="matchCount" aria-live="polite">Laddar...</span>
+        </div>
         <span class="updated-text" id="updatedText"></span>
       </div>
 
@@ -136,6 +138,6 @@
     </div>
   </footer>
 
-  <script src="./assets/app.js"></script>
+  <script src="./assets/app.js?v=20261212"></script>
 </body>
 </html>
