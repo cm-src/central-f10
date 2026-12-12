@@ -31,6 +31,7 @@
   const sectionHeader = document.querySelector('.section-header');
   const downloadsSection = document.querySelector('.downloads-section');
   const downloadsTitle = document.getElementById('downloadsTitle');
+  const downloadsHint = document.getElementById('downloadsHint');
   const downloadTsvBtn = document.getElementById('downloadTsv');
   const downloadIcsBtn = document.getElementById('downloadIcs');
   const themeToggle = document.getElementById('themeToggle');
@@ -340,7 +341,8 @@
     const params = new URLSearchParams(location.search);
 
     const lag = params.get('lag');
-    if (lag && (lag === 'all' || lag === 'mine' || teamExists(lag))) {
+    const mineIsUsable = lag === 'mine' && followedTeams.size > 0;
+    if (lag && (lag === 'all' || mineIsUsable || teamExists(lag))) {
       currentFilter = lag;
     }
     if (params.get('datum') === 'alla') {
@@ -625,6 +627,7 @@
     if (matchCount) {
       matchCount.textContent = `${filtered.length} ${filtered.length === 1 ? 'match' : 'matcher'}`;
     }
+    updateDownloadsTitle();
 
     // Resolve the hero first: the list then omits the match it features, so the
     // same fixture is never shown twice on one screen.
@@ -1023,14 +1026,37 @@
   /**
    * Update downloads section title based on current filter
    */
+  /**
+   * Describe what the export buttons will actually contain.
+   *
+   * They export the *current view*, not the whole season — a distinction the old
+   * "Ladda ner alla matcher" heading actively contradicted whenever a filter or
+   * the Kommande toggle was active.
+   */
   function updateDownloadsTitle() {
     if (!downloadsTitle) return;
 
-    if (currentFilter === 'all') {
-      downloadsTitle.textContent = 'Ladda ner alla matcher';
-    } else {
-      const teamName = getTeamDisplayName(currentFilter);
-      downloadsTitle.textContent = `Ladda ner matcher för ${teamName}`;
+    const games = getFilteredGames();
+    const count = games.length;
+    const plural = count === 1 ? 'matchen' : `de ${count} matcherna`;
+
+    const scope = [currentDateFilter === 'all' ? 'Alla matcher' : 'Kommande matcher'];
+    if (currentFilter === 'mine') {
+      scope.push(`Mina lag (${followedTeams.size})`);
+    } else if (currentFilter !== 'all') {
+      scope.push(getTeamDisplayName(currentFilter));
+    }
+
+    downloadsTitle.textContent = count === 1 ? 'Ladda ner 1 match' : `Ladda ner ${count} matcher`;
+    if (downloadsHint) {
+      downloadsHint.textContent = `${scope.join(' · ')} — välj format: Excel/TSV eller kalenderfil (ICS)`;
+    }
+    if (downloadTsvBtn) {
+      downloadTsvBtn.title = `Excel/TSV (kalkylblad) med ${plural} som visas`;
+    }
+    if (downloadIcsBtn) {
+      downloadIcsBtn.title =
+        `Kalenderfil (ICS) med ${plural} som visas — importeras i Google Kalender, Outlook eller Apple Kalender`;
     }
   }
 
@@ -1080,6 +1106,11 @@
     } catch (e) {
       console.warn('Could not save followed teams:', e);
     }
+  }
+
+  /** Is this slug still one of ours? Deep links can name a team that left. */
+  function teamExists(slug) {
+    return gamesData.some(game => game.team === slug);
   }
 
   /** Slugs of every team present in the data. */

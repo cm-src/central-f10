@@ -2153,3 +2153,10 @@ html.dark-mode .result-chip.is-win {
     content: none;
   }
 }
+
+/* Export scope: what the buttons will actually contain. */
+.downloads-hint {
+  margin: -4px 0 var(--spacing-md);
+  font-size: 13px;
+  color: var(--text-2);
+}
