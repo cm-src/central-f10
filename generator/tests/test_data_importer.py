@@ -10,6 +10,7 @@ from central_f10.data_importer import (
     _build_request,
     _is_valid_ics_content,
     _log_cache_state,
+    resolve_proxy_base_url,
 )
 
 
@@ -106,3 +107,27 @@ class TestStaleLogging:
             _log_cache_state(response, "f10vinrod.ics")
 
         assert caplog.text == ""
+
+
+class TestResolveProxyBaseUrl:
+    """Tests for the CALENDAR_PROXY_URL override."""
+
+    def test_config_value_used_without_env(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Without the variable the committed base_url applies."""
+        monkeypatch.delenv("CALENDAR_PROXY_URL", raising=False)
+        proxy = ProxyConfig(base_url="https://config.example")
+        assert resolve_proxy_base_url(proxy).base_url == "https://config.example"
+
+    def test_env_overrides_config(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """The repository variable wins, so CI need not commit the hostname."""
+        monkeypatch.setenv("CALENDAR_PROXY_URL", "https://env.example")
+        proxy = ProxyConfig(base_url="https://config.example")
+        assert resolve_proxy_base_url(proxy).base_url == "https://env.example"
+
+    def test_empty_env_falls_back(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """An empty variable (unset in the repo) is not an override."""
+        monkeypatch.setenv("CALENDAR_PROXY_URL", "   ")
+        proxy = ProxyConfig()
+        assert resolve_proxy_base_url(proxy).base_url == ""

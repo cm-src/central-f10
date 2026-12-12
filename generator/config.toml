@@ -41,12 +41,15 @@
 #
 # base_url    - Proxy base URL. Leave empty to download from Profixio directly
 #               (works from a residential connection, e.g. local development).
+#               In CI the address comes from the non-secret repository variable
+#               CALENDAR_PROXY_URL, so deployments do not have to publish their
+#               proxy hostname in this file.
 #
-# The bearer token is never stored here. It is read from the CALENDAR_PROXY_TOKEN
-# environment variable, which CI provides from a repository secret.
+# The bearer token is never stored here either. It is read from the
+# CALENDAR_PROXY_TOKEN environment variable, which CI provides from a secret.
 
 [proxy]
-base_url = "https://proxy.example"
+base_url = ""
 
 [[ics.files]]
 # Team: Central F10 Vinröd

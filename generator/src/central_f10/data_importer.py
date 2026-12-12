@@ -425,6 +425,18 @@ def _schedule_unchanged(path: Path, new_json_str: str) -> bool:
     return existing.get("games") == new.get("games")
 
 
+def resolve_proxy_base_url(proxy: ProxyConfig) -> ProxyConfig:
+    """Prefer CALENDAR_PROXY_URL over the base_url in config.toml.
+
+    In CI the address comes from a non-secret repository variable, so a
+    deployment does not have to publish its proxy hostname in this repo.
+    """
+    override = os.environ.get("CALENDAR_PROXY_URL", "").strip()
+    if not override:
+        return proxy
+    return ProxyConfig(base_url=override)
+
+
 def generate_all(
     *,
     config_path: Path | None = None,
@@ -448,13 +460,13 @@ def generate_all(
     files = load_ics_files(config_file=config_path)
     logger.info("Loading %d ICS sources from config", len(files))
 
-    proxy = load_proxy_config(config_file=config_path)
+    proxy = resolve_proxy_base_url(load_proxy_config(config_file=config_path))
     token = os.environ.get("CALENDAR_PROXY_TOKEN", "").strip()
     if proxy.base_url and not token:
         raise RuntimeError(
-            "config.toml sets [proxy].base_url but CALENDAR_PROXY_TOKEN is empty. "
-            "Set the token (repository secret in CI) or clear proxy.base_url to "
-            "download from Profixio directly."
+            "A proxy is configured (CALENDAR_PROXY_URL or [proxy].base_url) but "
+            "CALENDAR_PROXY_TOKEN is empty. Set the token (repository secret in "
+            "CI) or clear the proxy URL to download from Profixio directly."
         )
     if proxy.base_url:
         logger.info("Fetching ICS feeds through proxy %s", proxy.base_url)

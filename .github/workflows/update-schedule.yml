@@ -49,7 +49,9 @@ jobs:
       - name: Generate schedule
         working-directory: generator
         env:
-          # Bearer token for the caching proxy in [proxy].base_url (config.toml).
+          # Where the caching proxy lives (repository variable, not committed).
+          CALENDAR_PROXY_URL: ${{ vars.CALENDAR_PROXY_URL }}
+          # Bearer token for that proxy.
           CALENDAR_PROXY_TOKEN: ${{ secrets.CALENDAR_PROXY_TOKEN }}
         run: uv run app.py
 
