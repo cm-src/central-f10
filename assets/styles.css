@@ -739,7 +739,19 @@ body {
 .location-link {
   display: flex;
   align-items: center;
+  gap: 6px;
   text-decoration: none;
+  color: inherit;
+}
+
+.location-link .meta-text {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  transition: text-decoration-color 0.15s;
+}
+
+.location-link:hover .meta-text {
+  text-decoration-color: currentColor;
 }
 
 .location-link:hover .meta-icon {
@@ -810,31 +822,6 @@ body {
 @keyframes live-pulse {
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: 0.35; transform: scale(0.7); }
-}
-
-.btn-details {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: var(--btn-height);
-  padding: 0 var(--btn-pad-x);
-  background-color: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  color: var(--text-2);
-  font-size: 14px;
-  font-weight: 500;
-  text-decoration: none;
-  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
-}
-
-.btn-details:hover {
-  background-color: var(--surface-hover);
-}
-
-.btn-details .btn-icon {
-  width: 14px;
-  height: 14px;
 }
 
 /* Downloads Section */
@@ -1074,21 +1061,22 @@ body {
     display: none;
   }
 
-  /* Reserve space for filter section to reduce CLS on mobile */
+  /* Two rows, not three: search on its own line, then team + date together.
+     Reserving 128px keeps CLS at zero while the schedule loads. */
   .filter-section {
-    min-height: 172px; /* 48px search + 48px segmented + 44px chips row + 32px padding */
+    min-height: 132px;
   }
 
-  /* No team filter (≤1 team) — don't reserve the chips row */
   .filter-section:has(.filter-chips.is-hidden) {
-    min-height: 128px;
+    min-height: 132px;
   }
 
   .filter-container {
-    padding: var(--spacing-lg);
+    padding: var(--spacing-md) var(--spacing-lg);
     display: flex;
-    flex-direction: column;
-    gap: var(--spacing-md);
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm) var(--spacing-md);
   }
 
   .filter-left {
@@ -1096,19 +1084,30 @@ body {
   }
 
   .search-field {
+    flex: 1 1 100%;
     width: 100%;
     height: 48px;
     order: 1;
   }
 
-  .filter-right {
-    width: 100%;
+  /* Team control and date toggle share the second row */
+  .filter-chips {
+    flex: 1 1 0;
+    min-width: 0;
     order: 2;
+  }
+
+  .filter-right {
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+    order: 3;
+    gap: 0;
   }
 
   .date-segmented {
     width: 100%;
-    height: 48px;
+    height: 44px;
   }
 
   .segment {
@@ -1224,17 +1223,7 @@ body {
     font-size: 11px;
   }
 
-  .btn-details {
-    height: 40px;
-    padding: 0 14px;
-    font-size: 12px;
-  }
-
-  .btn-details .btn-icon {
-    display: none;
-  }
-
-  .date-text {
+      .date-text {
     font-size: 12px;
   }
 
@@ -1389,7 +1378,6 @@ body {
   /* In landscape, lead with the "Pågår" live badge, then the team badge */
   .game-card-right .live-badge { order: 0; }
   .game-card-right .team-badge { order: 1; }
-  .game-card-right .btn-details { order: 2; }
 }
 
 /* Dark Mode - Explicit via body class.
@@ -1452,7 +1440,6 @@ html.dark-mode .live-dot {
 .team-select:focus-visible,
 .fav-star:focus-visible,
 .segment:focus-visible,
-.btn-details:focus-visible,
 .btn-streams:focus-visible,
 .btn-social:focus-visible,
 .btn-theme-toggle:focus-visible,
@@ -1589,7 +1576,6 @@ html.dark-mode .toast {
 
 /* Touch devices get the comfortable target back, even in dense rows. */
 @media (pointer: coarse) {
-  .btn-details,
   .team-select {
     min-height: 44px;
   }
@@ -1967,4 +1953,63 @@ html.dark-mode .result-chip.is-win {
   padding: var(--spacing-xl) 0;
   font-size: 14px;
   color: var(--text-muted);
+}
+
+/* The whole row is the link: the title carries a stretched ::after, so a row is
+   one target instead of a title plus a repeated button. The location link sits
+   above the overlay so it stays its own target. */
+.game-card {
+  position: relative;
+}
+
+.row-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.row-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.location-link {
+  position: relative;
+  z-index: 2;
+}
+
+.row-chevron {
+  display: none;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+@media (min-width: 641px) {
+  .row-chevron {
+    display: flex;
+  }
+  .row-chevron svg {
+    width: 18px;
+    height: 18px;
+  }
+  .game-card:hover,
+  .game-card:focus-within {
+    box-shadow: var(--shadow-md);
+  }
+  .game-card:hover .row-link,
+  .row-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+/* Focus belongs to the row, not to an invisible link box inside it */
+.row-link:focus-visible {
+  outline: none;
+}
+
+.game-card:focus-within {
+  outline: 2px solid var(--berry);
+  outline-offset: 2px;
 }
