@@ -1725,7 +1725,8 @@ html.dark-mode .toast {
     display: flex;
   }
   /* The rail replaces the inline time on wide screens */
-  .meta-time {
+  .meta-time,
+  .meta-sep {
     display: none;
   }
   /* With the time in the rail, a row without a date has nothing to show here */
@@ -1928,8 +1929,18 @@ html.dark-mode .result-chip.is-win {
     padding: 0 8px;
     font-size: 11px;
   }
+  /* Visually hidden rather than display:none: the word must stay in the
+     accessibility tree so a phone screen reader still hears "Vinst 81–58". */
   .rv-full {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
   .rv-short {
     display: inline;
@@ -1949,4 +1960,11 @@ html.dark-mode .result-chip.is-win {
     width: 240px;
     flex: 0 1 240px;
   }
+}
+
+/* Shown when the hero features the only remaining match. */
+.list-note {
+  padding: var(--spacing-xl) 0;
+  font-size: 14px;
+  color: var(--text-muted);
 }

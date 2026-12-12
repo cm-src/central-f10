@@ -594,7 +594,8 @@
       }
       if (clearFiltersBtn) clearFiltersBtn.textContent = mineEmpty ? 'Visa alla matcher' : 'Rensa filter';
 
-      // Hide main content sections
+      // Hide main content sections (and stop the count claiming to load)
+      if (matchCount) matchCount.textContent = '';
       if (sectionHeader) sectionHeader.classList.add('is-hidden');
       gamesContainer.innerHTML = '';
       gamesContainer.classList.add('is-hidden');
@@ -619,8 +620,24 @@
       matchCount.textContent = `${filtered.length} ${filtered.length === 1 ? 'match' : 'matcher'}`;
     }
 
+    // Resolve the hero first: the list then omits the match it features, so the
+    // same fixture is never shown twice on one screen.
+    renderNextMatch();
+
+    const rows = nextMatchGame
+      ? filtered.filter(game => game.id !== nextMatchGame.id)
+      : filtered;
+
+    if (rows.length === 0) {
+      // Only the featured match was left: say so instead of an empty list.
+      gamesContainer.innerHTML = '<p class="list-note">Det var alla kommande matcher.</p>';
+      updateLiveState();
+      syncUrl();
+      return;
+    }
+
     // Group by date
-    const grouped = groupByDate(filtered);
+    const grouped = groupByDate(rows);
 
     // Render HTML
     gamesContainer.innerHTML = Object.entries(grouped)
@@ -636,8 +653,7 @@
     // Mark any game currently in progress
     updateLiveState();
 
-    // The hero follows the same filter, and the URL mirrors the view
-    renderNextMatch();
+    // The URL mirrors the view
     syncUrl();
   }
 
@@ -684,34 +700,23 @@
   /**
    * Render a date group.
    *
-   * A day with one game gets no divider — the date rides on the card, which is
-   * what removes ~1 100px of "group of one" ceremony. The heading outline stays
-   * whole either way: multi-game days get a visible h3, single-game days a
-   * screen-reader-only one.
+   * One pattern for every day, one game or six: the date is printed once — on
+   * the group's first row — and a visually hidden h3 carries it for heading
+   * navigation. The centred divider that used to announce multi-game days is
+   * gone; it was a second visual system for the same idea.
    */
   function renderDateGroup(dateStr, games) {
     const dateLabel = formatDate(dateStr);
     const isToday = dateStr !== 'unknown' && dateStr === todayStockholmDate();
-    const todayBadge = isToday ? '<span class="date-today-badge">Idag</span>' : '';
 
-    if (games.length === 1) {
-      return `
-        <section class="day-group is-single">
-          <h3 class="visually-hidden">${dateLabel}</h3>
-          ${renderGameCard(games[0], dateLabel)}
-        </section>
-      `;
-    }
+    const rows = games
+      .map((game, index) => renderGameCard(game, index === 0 ? dateLabel : null, isToday))
+      .join('');
 
     return `
       <section class="day-group">
-        <div class="date-divider${isToday ? ' is-today' : ''}">
-          <div class="date-line"></div>
-          <h3 class="date-text">${dateLabel}</h3>
-          ${todayBadge}
-          <div class="date-line"></div>
-        </div>
-        ${games.map(game => renderGameCard(game)).join('')}
+        <h3 class="visually-hidden">${escapeHtml(dateLabel)}</h3>
+        ${rows}
       </section>
     `;
   }
@@ -762,15 +767,18 @@
     };
   }
 
-  function renderGameCard(game, dateLabel) {
+  function renderGameCard(game, dateLabel, isToday) {
     const color = isValidCssColor(game.teamColor) ? game.teamColor : '#6B7280';
     const timeStr = formatTime(game.start, game.end);
     const safeUrl = sanitizeUrl(game.url);
     // A near-white kit ("Vit") needs an outlined badge and strip; measure the
     // colour instead of matching '#ffffff', so a paper-white token works too.
     const contrastAttr = isLightColor(color) ? ' data-contrast="light"' : '';
-    const dateMeta = dateLabel
-      ? `<span class="meta-date">${escapeHtml(dateLabel)}</span><span class="meta-sep" aria-hidden="true">·</span>`
+    // Decorative for assistive tech: the group's h3 already announces the date.
+    const dateText = dateLabel && isToday ? `Idag · ${dateLabel}` : dateLabel;
+    const dateMeta = dateText
+      ? `<span class="meta-date" aria-hidden="true">${escapeHtml(dateText)}</span>` +
+        `<span class="meta-sep" aria-hidden="true">·</span>`
       : '';
     // Absolute timestamps for the live-state interval (timezone-correct vs Date.now())
     const startMs = game.start ? new Date(game.start).getTime() : '';
