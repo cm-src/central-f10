@@ -36,10 +36,10 @@
 # Schedule proxy
 # --------------
 # GitHub-hosted runners are challenged by Profixio's bot protection (HTTP 403
-# with cf-mitigated: challenge), so downloads go through a small caching Worker
-# on Cloudflare instead. Source: ~/Projects/profixio-ics-cache
+# with cf-mitigated: challenge), so downloads go through a small caching service
+# on Cloudflare instead.
 #
-# base_url    - Worker base URL. Leave empty to download from Profixio directly
+# base_url    - Proxy base URL. Leave empty to download from Profixio directly
 #               (works from a residential connection, e.g. local development).
 #
 # The bearer token is never stored here. It is read from the CALENDAR_PROXY_TOKEN

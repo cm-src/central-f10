@@ -69,7 +69,10 @@ class TestBuildRequest:
             "https://www.profixio.com/app/api/calendars/teams/1/matches.ics?sig=x"
         )
         target, params, headers = _build_request(
-            upstream, "team.ics", ProxyConfig(base_url="https://proxy.example/"), "secret"
+            upstream,
+            "team.ics",
+            ProxyConfig(base_url="https://proxy.example/"),
+            "secret",
         )
         assert target == "https://proxy.example/ics/team.ics"
         assert params == {"upstream": upstream}

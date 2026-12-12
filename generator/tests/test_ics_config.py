@@ -196,7 +196,9 @@ class TestProxyConfig:
     def test_rejects_unknown_key(self) -> None:
         """A typo in the [proxy] section is an error, not a silent no-op."""
         with pytest.raises(ValidationError, match="Extra inputs are not permitted"):
-            ProxyConfig.model_validate({"base_url": "https://proxy.example", "tokn": "x"})
+            ProxyConfig.model_validate(
+                {"base_url": "https://proxy.example", "tokn": "x"}
+            )
 
 
 class TestLoadProxyConfig:

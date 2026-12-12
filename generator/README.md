@@ -26,13 +26,13 @@ Edit `config.toml` to add or update team calendars. Each entry requires:
 - `team_display` — Short name for UI badges
 - `team_color` — Hex color for UI elements (e.g. `#550f38`)
 
-The optional `[proxy]` section routes downloads through a caching Worker on
+The optional `[proxy]` section routes downloads through a caching service on
 Cloudflare, because GitHub-hosted runners are challenged by Profixio's bot
 protection (HTTP 403) while a residential connection is not:
 
 ```toml
 [proxy]
-base_url = "https://proxy.example"   # empty = download from Profixio directly
+base_url = "https://<your-proxy-host>"   # empty = download from Profixio directly
 ```
 
 The bearer token is never stored in the repo. It is read from the
