@@ -31,9 +31,9 @@
        with zero CLS (font-display: optional in styles.css). -->
   <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/inter-latin.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/outfit-latin.woff2" crossorigin>
-  <link rel="stylesheet" href="./assets/styles.css?v=20261214">
+  <link rel="stylesheet" href="./assets/styles.css?v=20261219">
   <!-- Sets the theme class before first paint (CSP: no inline scripts). -->
-  <script src="./assets/theme-init.js?v=20261214"></script>
+  <script src="./assets/theme-init.js?v=20261219"></script>
 </head>
 <body>
   <!-- Header -->
@@ -69,6 +69,10 @@
         </div>
       </div>
       <div class="filter-right">
+        <button class="btn-follow" id="openFollow" type="button" aria-haspopup="dialog">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"></polygon></svg>
+          <span>Följ lag</span>
+        </button>
         <div class="date-segmented" role="group" aria-label="Datumfilter">
           <button class="segment segment-active" data-date="upcoming" aria-pressed="true">Kommande</button>
           <button class="segment" data-date="all" aria-pressed="false">Alla</button>
@@ -162,6 +166,18 @@
     </div>
   </footer>
 
-  <script src="./assets/app.js?v=20261214"></script>
+  <dialog class="follow-dialog" id="followDialog" aria-labelledby="followTitle">
+    <form method="dialog" class="follow-form">
+      <h2 class="follow-title" id="followTitle">Följ lag</h2>
+      <p class="follow-hint">Välj de lag du vill följa. Sedan visar <strong>Mina lag</strong> bara deras matcher.</p>
+      <div class="follow-list" id="followList"></div>
+      <div class="follow-actions">
+        <button class="btn-hero is-ghost" value="cancel" type="submit">Avbryt</button>
+        <button class="btn-hero" value="save" type="submit">Spara</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="./assets/app.js?v=20261219"></script>
 </body>
 </html>

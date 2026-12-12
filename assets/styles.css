@@ -321,13 +321,13 @@ body {
 }
 
 .chip {
-  height: var(--btn-height);
-  padding: 0 var(--btn-pad-x);
-  border-radius: 24px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 20px;
   border: 1px solid var(--border);
   background-color: var(--surface-2);
   color: var(--text-2);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
   font-family: inherit;
   cursor: pointer;
@@ -503,6 +503,8 @@ body {
 .filter-right {
   display: flex;
   align-items: center;
+  gap: var(--spacing-md);
+  flex-shrink: 0;
 }
 
 .date-segmented {
@@ -1099,6 +1101,13 @@ body {
     justify-content: flex-start;
     gap: 6px;
     order: 3;
+    flex-wrap: wrap;
+  }
+
+  .chip {
+    height: 44px;
+    padding: 0 14px;
+    font-size: 13px;
   }
 
   .chip {
@@ -1719,5 +1728,124 @@ html.dark-mode .toast {
   .btn-hero {
     flex: 1 1 auto;
     justify-content: center;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Phase 2 — follow teams
+   --------------------------------------------------------------------------- */
+
+.btn-follow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+}
+
+.btn-follow:hover {
+  color: var(--berry-text);
+  border-color: var(--berry-text);
+  background: var(--surface-2);
+}
+
+.btn-follow .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.follow-dialog {
+  margin: auto;
+  width: min(420px, calc(100vw - 32px));
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  color: var(--text-1);
+  box-shadow: var(--shadow-md);
+}
+
+.follow-dialog::backdrop {
+  background: rgba(28, 21, 32, 0.55);
+}
+
+.follow-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  padding: var(--spacing-xl);
+}
+
+.follow-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.follow-hint {
+  font-size: 13px;
+  color: var(--text-2);
+  margin: 0;
+}
+
+.follow-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 45vh;
+  overflow-y: auto;
+}
+
+.follow-option {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: 10px 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.follow-option:hover {
+  background: var(--surface-2);
+}
+
+.follow-option input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--berry);
+  flex-shrink: 0;
+}
+
+.follow-option .follow-slug {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.follow-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-xs);
+}
+
+/* Phones: the follow action lives inside the team select, so the button hides.
+   Declared last so it wins over the base rule above. */
+@media (max-width: 640px) {
+  .btn-follow {
+    display: none;
   }
 }

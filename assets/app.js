@@ -14,7 +14,7 @@
   let searchQuery = '';
   let currentTheme = 'light'; // 'light' or 'dark'
   let liveTimer = null; // "Pågår" refresh interval, paused when tab hidden
-  let favoriteTeam = null; // team slug saved as the default landing filter, or null
+  let followedTeams = new Set(); // team slugs the user follows ("Mina lag")
   let nextMatchGame = null; // game shown in the hero, or null
   let countdownTimer = null; // re-labels the hero countdown every minute
 
@@ -46,9 +46,13 @@
   async function init() {
     try {
       initTheme();
+      // Follows must be known before the chips are built, or the "Mina lag"
+      // option is missing until the next render.
+      followedTeams = loadFollowed();
       await loadGames();
-      applyUrlState(); // an explicit link wins over the stored favourite
-      applyFavoriteTeam(); // may set currentFilter to the saved favorite team
+      pruneFollowed();
+      buildFilterChips();
+      applyUrlState(); // an explicit link wins over the stored follows
       attachEventListeners();
       syncFilterUI(); // reflect the favorite as the active filter + render its star
       updateDownloadsTitle();
@@ -196,9 +200,13 @@
       html += '<svg class="select-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
       html += '<select class="team-select" aria-label="Filtrera efter lag">';
       html += '<option value="all">Alla</option>';
+      if (followedTeams.size > 0) {
+        html += `<option value="mine">Mina lag (${followedTeams.size})</option>`;
+      }
       teamMap.forEach((display, slug) => {
         html += `<option value="${escapeHtml(slug)}">${escapeHtml(display)}</option>`;
       });
+      html += '<option value="__follow">+ Följ lag…</option>';
       html += '</select>';
       html += '</div>';
       filterChips.innerHTML = html;
@@ -206,6 +214,9 @@
     } else {
       // Chips: "Alla" chip first, then team chips
       let html = '<button class="chip chip-active" data-filter="all" aria-pressed="true">Alla</button>';
+      if (followedTeams.size > 0) {
+        html += `<button class="chip chip-mine" data-filter="mine" aria-pressed="false">Mina lag (${followedTeams.size})</button>`;
+      }
       teamMap.forEach((display, slug) => {
         html += `<button class="chip" data-filter="${escapeHtml(slug)}" aria-pressed="false">${escapeHtml(display)}</button>`;
       });
@@ -233,13 +244,18 @@
     // so swapping control on breakpoint change needs no re-binding.
     if (filterChips) {
       filterChips.addEventListener('click', (e) => {
-        const fav = e.target.closest('.fav-star');
-        if (fav) { toggleFavorite(); return; }
         const chip = e.target.closest('.chip');
         if (chip) selectFromGroup(chip, 'chip');
       });
       filterChips.addEventListener('change', (e) => {
         if (e.target.matches('.team-select')) {
+          // The last option is an action, not a filter: open the dialog and
+          // put the select back where it was.
+          if (e.target.value === '__follow') {
+            e.target.value = currentFilter;
+            openFollowDialog();
+            return;
+          }
           currentFilter = e.target.value;
           updateDownloadsTitle();
           syncFilterUI();
@@ -258,6 +274,16 @@
 
     if (themeToggle) {
       themeToggle.addEventListener('click', toggleTheme);
+    }
+
+    const openFollow = document.getElementById('openFollow');
+    if (openFollow) openFollow.addEventListener('click', openFollowDialog);
+
+    const followDialog = document.getElementById('followDialog');
+    if (followDialog) {
+      followDialog.addEventListener('close', () => {
+        if (followDialog.returnValue === 'save') commitFollowChoices();
+      });
     }
 
     const heroIcs = document.getElementById('nextMatchIcs');
@@ -391,7 +417,6 @@
       segment.setAttribute('aria-pressed', String(active));
     });
 
-    updateFavoriteStar();
   }
 
   /**
@@ -450,8 +475,9 @@
     const query = foldText(searchQuery);
 
     return gamesData.filter(game => {
-      // Team filter
-      const teamMatch = currentFilter === 'all' || game.team === currentFilter;
+      // Team filter — "mine" is the followed set, not a single team
+      const teamMatch = currentFilter === 'all'
+        || (currentFilter === 'mine' ? followedTeams.has(game.team) : game.team === currentFilter);
 
       // Date filter - "Kommande" means today and onwards (compare Stockholm dates)
       let dateMatch = true;
@@ -561,6 +587,19 @@
 
     // Show/hide sections based on results
     if (filtered.length === 0) {
+      // "Mina lag" with nothing ahead is not a filter mistake — say so, and
+      // offer the way out, instead of the generic "no matches" copy.
+      const title = emptyState.querySelector('.empty-title');
+      const description = emptyState.querySelector('.empty-description');
+      const mineEmpty = currentFilter === 'mine';
+      if (title) title.textContent = mineEmpty ? 'Inga kommande matcher för dina lag' : 'Inga matcher hittades';
+      if (description) {
+        description.textContent = mineEmpty
+          ? 'Säsongen kan vara slut, eller så behöver du följa fler lag.'
+          : 'Prova att ändra dina filter eller sökord';
+      }
+      if (clearFiltersBtn) clearFiltersBtn.textContent = mineEmpty ? 'Visa alla matcher' : 'Rensa filter';
+
       // Hide main content sections
       if (sectionHeader) sectionHeader.classList.add('is-hidden');
       gamesContainer.innerHTML = '';
@@ -943,137 +982,107 @@
   }
 
   /**
-   * Favorite team — saved in localStorage and applied as the default landing
-   * filter. The filled star means "land here next time"; tapping it again
-   * clears the favorite (landing reverts to Alla). Switching to Alla during a
-   * session is a one-off view change and never clears the favorite.
+   * Follow model.
+   *
+   * A parent can have children in two teams at once (the same girls play DU17
+   * and DU19), so following is a *set*, not a single favourite. The set lives
+   * in localStorage and drives the "mine" filter. Legacy single-favourite
+   * values are migrated on first load, not discarded.
    */
-  function loadFavoriteTeam() {
+  function loadFollowed() {
     try {
-      return localStorage.getItem('favoriteTeam') || null;
-    } catch { return null; }
-  }
-
-  function saveFavoriteTeam(slug) {
-    try {
-      if (slug) localStorage.setItem('favoriteTeam', slug);
-      else localStorage.removeItem('favoriteTeam');
+      const raw = localStorage.getItem('followTeams');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          return new Set(parsed.filter(slug => typeof slug === 'string' && slug));
+        }
+      }
+      // Migrate the old single favourite instead of losing it. This runs before
+      // the schedule is loaded, so validity is checked by pruneFollowed().
+      const legacy = localStorage.getItem('favoriteTeam');
+      if (legacy) return new Set([legacy]);
     } catch (e) {
-      console.warn('Could not save favorite team:', e);
+      console.warn('Could not read followed teams:', e);
+    }
+    return new Set();
+  }
+
+  function saveFollowed() {
+    try {
+      localStorage.setItem('followTeams', JSON.stringify([...followedTeams]));
+      localStorage.removeItem('favoriteTeam'); // migrated or obsolete
+    } catch (e) {
+      console.warn('Could not save followed teams:', e);
     }
   }
 
-  function teamExists(slug) {
-    return gamesData.some(game => game.team === slug);
+  /** Slugs of every team present in the data. */
+  function teamsInData() {
+    return new Set(gamesData.map(game => game.team).filter(Boolean));
   }
 
-  /** On load: if a saved favorite exists, make it the active filter. */
-  function applyFavoriteTeam() {
-    const saved = loadFavoriteTeam();
-    if (saved && saved !== 'all' && teamExists(saved)) {
-      favoriteTeam = saved;
-      currentFilter = saved;
-    } else if (saved) {
-      // Stale favorite (team no longer in the schedule) — clear it.
-      favoriteTeam = null;
-      saveFavoriteTeam(null);
+  function teamLabel(slug) {
+    for (const game of gamesData) {
+      if (game.team === slug && game.teamDisplay) return game.teamDisplay;
     }
+    return slug;
   }
 
-  /** Toggle the current team as the saved favorite (does not change the view). */
-  function toggleFavorite() {
-    if (currentFilter === 'all') return;
-    if (favoriteTeam === currentFilter) {
-      favoriteTeam = null;
-      saveFavoriteTeam(null);
-    } else {
-      favoriteTeam = currentFilter;
-      saveFavoriteTeam(currentFilter);
-    }
-    updateFavoriteStar();
+  /** Drop follows for teams that no longer appear in the schedule. */
+  function pruneFollowed() {
+    const known = teamsInData();
+    const stale = [...followedTeams].filter(slug => !known.has(slug));
+    if (!stale.length) return;
+    stale.forEach(slug => followedTeams.delete(slug));
+    saveFollowed();
   }
 
-  /**
-   * Render the favorite star for the active team. In dropdown mode it overlays
-   * the trigger's right side (chevron shifts left); in chips mode it sits right
-   * after the active chip. No star when "Alla" is active (nothing to favorite).
-   */
-  function updateFavoriteStar() {
-    filterChips.querySelectorAll('.fav-star').forEach(el => el.remove());
-    filterChips.querySelectorAll('.chip.has-fav').forEach(c => c.classList.remove('has-fav'));
-    const selectWrap = filterChips.querySelector('.select-wrap');
-    if (selectWrap) selectWrap.classList.remove('is-team');
-
-    if (currentFilter === 'all' || filterChips.classList.contains('is-hidden')) return;
-
-    const isFav = favoriteTeam === currentFilter;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'fav-star' + (isFav ? ' is-fav' : '');
-    const hint = isFav ? 'Ta bort favoritlag' : 'Spara som favoritlag';
-    btn.setAttribute('aria-label', hint);
-    btn.setAttribute('title', hint); // native hover tooltip for sighted users
-    btn.setAttribute('aria-pressed', String(isFav));
-    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg>';
-
-    if (selectWrap) {
-      selectWrap.classList.add('is-team');
-      selectWrap.appendChild(btn);
-    } else {
-      // Chips mode: fuse the star as the right segment of the active chip
-      const activeChip = filterChips.querySelector('.chip-active');
-      if (activeChip) {
-        activeChip.classList.add('has-fav');
-        activeChip.after(btn);
-      } else {
-        filterChips.appendChild(btn);
-      }
-    }
+  function isFollowing(slug) {
+    return followedTeams.has(slug);
   }
 
-  /**
-   * Format a Date as an iCalendar UTC stamp (YYYYMMDDTHHMMSSZ).
-   * UTC is the only form every client agrees on: a bare TZID reference
-   * without a VTIMEZONE component is ignored by Outlook and some Android
-   * clients, which then shift or float the event.
-   */
-  function formatICSUtc(isoString) {
-    if (!isoString) return '';
-    const d = new Date(isoString);
-    if (isNaN(d.getTime())) return '';
-    const p = (n) => String(n).padStart(2, '0');
-    return `${d.getUTCFullYear()}${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}T` +
-      `${p(d.getUTCHours())}${p(d.getUTCMinutes())}${p(d.getUTCSeconds())}Z`;
+  function renderFollowList() {
+    const list = document.getElementById('followList');
+    if (!list) return;
+    list.innerHTML = teamsInData().size
+      ? [...new Set(gamesData.map(game => game.team))]
+          .map(slug => {
+            const label = teamLabel(slug);
+            return `
+              <label class="follow-option">
+                <input type="checkbox" value="${escapeHtml(slug)}"${isFollowing(slug) ? ' checked' : ''}>
+                <span>${escapeHtml(label)}</span>
+                <span class="follow-slug">${escapeHtml(slug)}</span>
+              </label>`;
+          })
+          .join('')
+      : '<p class="follow-hint">Inga lag i schemat.</p>';
   }
 
-  /**
-   * Fold a content line at 75 octets without splitting a UTF-8 sequence,
-   * as RFC 5545 requires. Continuation lines start with a single space.
-   */
-  function foldICSLine(line) {
-    const encoder = new TextEncoder();
-    if (encoder.encode(line).length <= 75) return line;
-
-    const out = [];
-    let current = '';
-    let bytes = 0;
-    let limit = 75;
-    for (const char of line) {
-      const size = encoder.encode(char).length;
-      if (bytes + size > limit) {
-        out.push(current);
-        current = ' ';
-        bytes = 1;
-        limit = 75;
-      }
-      current += char;
-      bytes += size;
-    }
-    out.push(current);
-    return out.join('\r\n');
+  function openFollowDialog() {
+    const dialog = document.getElementById('followDialog');
+    if (!dialog || typeof dialog.showModal !== 'function') return;
+    renderFollowList();
+    dialog.showModal();
   }
 
-  /**
+  function commitFollowChoices() {
+    const list = document.getElementById('followList');
+    if (!list) return;
+    followedTeams = new Set(
+      [...list.querySelectorAll('input[type="checkbox"]')]
+        .filter(input => input.checked)
+        .map(input => input.value)
+    );
+    saveFollowed();
+    if (currentFilter === 'mine' && followedTeams.size === 0) currentFilter = 'all';
+    buildFilterChips();
+    syncFilterUI();
+    renderGames();
+  }
+
+    /**
    * Generate ICS calendar content from games
    */
   function generateICS(games) {
