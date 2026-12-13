@@ -381,14 +381,37 @@
    * (currentFilter / currentDateFilter), then sync the DOM to match.
    */
   function selectFromGroup(el, group) {
+    let listOriginChanged = false;
     if (group === 'chip') {
       currentFilter = el.dataset.filter;
       updateDownloadsTitle();
     } else {
+      listOriginChanged = currentDateFilter !== el.dataset.date;
       currentDateFilter = el.dataset.date;
     }
     syncFilterUI();
     renderGames();
+    if (listOriginChanged) scrollListToTop();
+  }
+
+  /**
+   * "Kommande" and "Alla" start the list at different points in the season, so
+   * the old scroll offset points at nothing in the new view — and on the
+   * shorter Kommande list it lies past the end, which drops the reader in the
+   * footer. Bring the list back under the sticky bars, but leave the page
+   * alone when its top is already on screen.
+   */
+  function scrollListToTop() {
+    if (!sectionHeader || sectionHeader.classList.contains('is-hidden')) return;
+    // Only the bars that are actually pinned right now may cover the list: the
+    // filter bar drops out of the stack on phones (max-width: 640px).
+    const pinnedBottom = [document.querySelector('.header'), document.querySelector('.filter-section')]
+      .filter(el => el && getComputedStyle(el).position === 'sticky')
+      .reduce((bottom, el) => Math.max(bottom, el.getBoundingClientRect().bottom), 0);
+    const delta = sectionHeader.getBoundingClientRect().top - pinnedBottom - 8;
+    if (delta >= 0) return;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: window.scrollY + delta, behavior: reduceMotion ? 'auto' : 'smooth' });
   }
 
   /**
@@ -432,6 +455,7 @@
     syncFilterUI();
     updateDownloadsTitle();
     renderGames();
+    scrollListToTop();
   }
 
   /**
