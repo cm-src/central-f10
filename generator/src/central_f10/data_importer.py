@@ -505,14 +505,22 @@ def collect_scores(
     token: str = "",
     enabled: bool = False,
     now: datetime | None = None,
+    known: dict[str, dict[str, int]] | None = None,
+    sweep: bool = True,
 ) -> dict[str, dict[str, int]]:
     """Look up final scores for games that have already been played.
+
+    Scores move far slower than fixtures: they are entered once, after the game,
+    and corrected only rarely. So a published score is reused verbatim unless
+    ``sweep`` is due (see ``sweep_due``) — one Profixio request per game per day
+    instead of one per game per run.
 
     Never raises: every failure is a warning and an absent score.
     """
     if not enabled:
         return {}
 
+    known = known or {}
     moment = now or datetime.now(tz=UTC)
     played = [
         event
@@ -528,7 +536,15 @@ def collect_scores(
         played = played[-RESULT_LOOKUP_LIMIT:]
 
     scores: dict[str, dict[str, int]] = {}
+    reused = 0
     for event in played:
+        # Backfill always wins over reuse: an absent score is the one thing that
+        # still has to be fetched, however recently we swept.
+        if not sweep and event.gameid in known:
+            scores[event.gameid] = known[event.gameid]
+            reused += 1
+            continue
+
         match_id = str(event.gameid).rsplit("-", 1)[-1]
         if not match_id.isdigit():
             continue
@@ -549,9 +565,30 @@ def collect_scores(
                 event.gameid,
             )
 
+    if reused:
+        logger.info("Reused %d known score(s); no lookup", reused)
     if scores:
         logger.info("Collected %d result(s)", len(scores))
     return scores
+
+
+def sweep_due(last_sweep: str | None, hours: int, now: datetime | None = None) -> bool:
+    """True when scores may be re-checked, i.e. never swept or swept long ago.
+
+    Driven by the stored timestamp rather than the clock hour: a scheduled run
+    can drift, be skipped, or be triggered by hand, and an hour comparison would
+    silently skip the sweep in all three cases.
+    """
+    if not last_sweep:
+        return True
+    try:
+        previous = datetime.fromisoformat(last_sweep)
+    except ValueError:
+        return True
+    if previous.tzinfo is None:
+        previous = previous.replace(tzinfo=UTC)
+    age = (now or datetime.now(tz=UTC)) - previous
+    return age.total_seconds() >= hours * 3600
 
 
 def _split_fixture(summary: str) -> tuple[str, str]:
@@ -570,15 +607,19 @@ def _ensure_utc(value: datetime) -> datetime:
 def generate_json_payload(
     events: list[GameEvent],
     scores: dict[str, dict[str, int]] | None = None,
+    scores_checked: str | None = None,
 ) -> str:
     """Build the games.json document for the web app (no I/O).
 
     ``scores`` is optional and additive: games without a known score simply
     carry no ``score`` key, so the frontend needs no null branch.
+    ``scores_checked`` stamps the last full score sweep; it is the only state
+    the generator keeps between runs.
     """
     games_data = {
         "updated": datetime.now(tz=UTC).isoformat(),
         "timezone": "Europe/Stockholm",
+        "scoresChecked": scores_checked,
         "games": [
             {
                 "id": event.gameid,
@@ -684,11 +725,35 @@ def _atomic_write(path: Path, data: str | bytes) -> None:
     os.replace(tmp, path)
 
 
-def _schedule_unchanged(path: Path, new_json_str: str) -> bool:
-    """True if the existing JSON has the same `games` array as the new payload.
+def load_previous_state() -> tuple[dict[str, dict[str, int]], str | None]:
+    """Published scores and the last sweep timestamp, from data/games.json.
 
-    Compares only the games list (not the `updated` timestamp), so unchanged
-    schedules don't produce spurious commits.
+    data/ is committed by CI, so the file is the state store across runs: a
+    missing or unreadable file simply means "first run, sweep everything".
+    """
+    try:
+        existing = json.loads(GAMES_JSON.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return {}, None
+
+    scores = {
+        game["id"]: game["score"]
+        for game in existing.get("games", [])
+        if isinstance(game, dict)
+        and game.get("id")
+        and isinstance(game.get("score"), dict)
+    }
+    checked = existing.get("scoresChecked")
+    return scores, checked if isinstance(checked, str) else None
+
+
+def _schedule_unchanged(path: Path, new_json_str: str) -> bool:
+    """True if the existing JSON has the same `games` array and sweep stamp.
+
+    Compares the games list (not the `updated` timestamp) so unchanged
+    schedules don't produce spurious commits, but *does* compare
+    `scoresChecked`: without it a sweep that found nothing new could never
+    persist, and every run would sweep again.
     """
     if not path.exists():
         return False
@@ -697,7 +762,9 @@ def _schedule_unchanged(path: Path, new_json_str: str) -> bool:
         new = json.loads(new_json_str)
     except (json.JSONDecodeError, OSError):
         return False
-    return existing.get("games") == new.get("games")
+    return existing.get("games") == new.get("games") and existing.get(
+        "scoresChecked"
+    ) == new.get("scoresChecked")
 
 
 def resolve_proxy_base_url(proxy: ProxyConfig) -> ProxyConfig:
@@ -716,12 +783,15 @@ def generate_all(
     *,
     config_path: Path | None = None,
     dry_run: bool = False,
+    refresh_scores: bool = False,
 ) -> int:
     """Main function: download ICS files and generate all outputs.
 
     Args:
         config_path: Path to config.toml. Defaults to CONFIG_FILE.
         dry_run: If True, download and parse but don't write outputs.
+        refresh_scores: Ignore published scores and look every played game up
+            again, for the rare correction that lands after the sweep window.
 
     Returns:
         Number of events processed.
@@ -800,9 +870,31 @@ def generate_all(
         return len(sorted_events)
 
     # Scores are enrichment, not truth: any failure leaves the game without one.
-    scores = collect_scores(
-        sorted_events, proxy=proxy, token=token, enabled=results_config.enabled
+    # A sweep is only due once per sweep_hours; between sweeps the published
+    # scores are reused, which is the whole point — 36 requests per run bought
+    # nothing when the numbers had not moved.
+    previous_scores, last_sweep = load_previous_state()
+    sweep = sweep_due(
+        None if refresh_scores else last_sweep, results_config.sweep_hours
     )
+    if refresh_scores:
+        logger.info("Score sweep forced; ignoring the published scores")
+    elif not sweep:
+        logger.info(
+            "Score sweep not due (last %s, every %d h); reusing published scores",
+            last_sweep,
+            results_config.sweep_hours,
+        )
+
+    scores = collect_scores(
+        sorted_events,
+        proxy=proxy,
+        token=token,
+        enabled=results_config.enabled,
+        known=previous_scores,
+        sweep=sweep,
+    )
+    scores_checked = datetime.now(tz=UTC).isoformat() if sweep else last_sweep
     if results_config.enabled:
         played = sum(
             1
@@ -815,7 +907,7 @@ def generate_all(
 
     # Build all payloads in memory first so a serialization failure leaves
     # data/ unchanged (all-or-nothing across the three outputs).
-    json_payload = generate_json_payload(sorted_events, scores)
+    json_payload = generate_json_payload(sorted_events, scores, scores_checked)
     tsv_payload = generate_tsv_payload(sorted_events)
     ics_payload = generate_ics_payload(sorted_events)
 

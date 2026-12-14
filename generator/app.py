@@ -47,6 +47,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Download and parse but don't write output files",
     )
     parser.add_argument(
+        "--refresh-scores",
+        action="store_true",
+        help="Look every played game up again, ignoring published scores",
+    )
+    parser.add_argument(
         "--config",
         type=Path,
         default=None,
@@ -85,6 +90,7 @@ def main(argv: list[str] | None = None) -> int:
         count = generate_all(
             config_path=args.config,
             dry_run=args.dry_run,
+            refresh_scores=args.refresh_scores,
         )
         logger.info("Success! Generated schedule with %d games", count)
         return 0

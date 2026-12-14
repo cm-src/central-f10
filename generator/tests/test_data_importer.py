@@ -19,9 +19,13 @@ from central_f10.data_importer import (
     _log_cache_state,
     _match_page_request,
     _match_score,
+    _schedule_unchanged,
+    collect_scores,
     generate_json_payload,
+    load_previous_state,
     parse_score,
     resolve_proxy_base_url,
+    sweep_due,
 )
 from central_f10.models import GameEvent
 
@@ -445,3 +449,186 @@ class TestMatchScoreRefresh:
         )
         assert score == {"home": 40, "away": 129}
         assert len(calls) == 1
+
+
+class TestScoreSweep:
+    """Scores move once a day at most, so a published score is reused verbatim.
+
+    Every run used to re-open one Profixio page per played game — 36 requests
+    that returned numbers already in data/games.json. Now only a due sweep does.
+    """
+
+    FINAL = (FIXTURES / "match_32731016.html").read_text().encode()
+
+    def _played_event(self, gameid: str) -> GameEvent:
+        return GameEvent(
+            team="F10 Vinröd",
+            game="KFUM Örebro Basket - KFUM Central Basket Vinröd",
+            starttm=datetime(2026, 9, 12, 11, 45, tzinfo=UTC),
+            endtm=datetime(2026, 9, 12, 13, 15, tzinfo=UTC),
+            location="Gärdeshallen",
+            gameid=gameid,
+            url="https://www.profixio.com/app/leagueid27812/match/32731016",
+            team_slug="f10vinrod",
+            team_display="DU17 VR",
+            team_color="#6E1A48",
+        )
+
+    def _response(self) -> requests.Response:
+        response = requests.Response()
+        response.status_code = 200
+        response._content = self.FINAL
+        response.headers["X-Cache"] = "MISS"
+        return response
+
+    def _forbid_requests(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        def fail(*args, **kwargs):
+            raise AssertionError("no Profixio lookup expected")
+
+        monkeypatch.setattr("central_f10.data_importer.requests.get", fail)
+
+    def test_published_score_is_reused_between_sweeps(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        self._forbid_requests(monkeypatch)
+        known = {"pro-mce-32731016": {"home": 40, "away": 129}}
+
+        scores = collect_scores(
+            [self._played_event("pro-mce-32731016")],
+            enabled=True,
+            known=known,
+            sweep=False,
+        )
+
+        assert scores == known
+
+    def test_due_sweep_looks_the_game_up_again(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        calls = []
+        monkeypatch.setattr(
+            "central_f10.data_importer.requests.get",
+            lambda *a, **k: (calls.append(1), self._response())[1],
+        )
+        known = {"pro-mce-32731016": {"home": 1, "away": 2}}
+
+        scores = collect_scores(
+            [self._played_event("pro-mce-32731016")],
+            enabled=True,
+            known=known,
+            sweep=True,
+        )
+
+        assert scores == {"pro-mce-32731016": {"home": 40, "away": 129}}
+        assert len(calls) == 1
+
+    def test_missing_score_is_fetched_even_between_sweeps(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Reuse must never hide a game that has no published score yet."""
+        calls = []
+        monkeypatch.setattr(
+            "central_f10.data_importer.requests.get",
+            lambda *a, **k: (calls.append(1), self._response())[1],
+        )
+
+        scores = collect_scores(
+            [self._played_event("pro-mce-32731016")],
+            enabled=True,
+            known={},
+            sweep=False,
+        )
+
+        assert scores == {"pro-mce-32731016": {"home": 40, "away": 129}}
+        assert len(calls) == 1
+
+    def test_disabled_results_never_lookup(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        self._forbid_requests(monkeypatch)
+        assert collect_scores([self._played_event("pro-1")], enabled=False) == {}
+
+
+class TestSweepDue:
+    """The sweep is driven by a stored timestamp, not by the clock hour.
+
+    A scheduled run can drift, be skipped, or be started by hand; an hour
+    comparison would quietly skip the sweep in all three cases.
+    """
+
+    NOW = datetime(2026, 12, 14, 17, 0, tzinfo=UTC)
+
+    def test_first_run_always_sweeps(self) -> None:
+        assert sweep_due(None, 24, self.NOW) is True
+
+    def test_recent_sweep_is_not_due(self) -> None:
+        assert sweep_due("2026-12-14T06:00:00+00:00", 24, self.NOW) is False
+
+    def test_old_sweep_is_due(self) -> None:
+        assert sweep_due("2026-12-13T06:00:00+00:00", 24, self.NOW) is True
+
+    def test_unparseable_stamp_sweeps(self) -> None:
+        assert sweep_due("igår", 24, self.NOW) is True
+
+    def test_naive_stamp_is_read_as_utc(self) -> None:
+        assert sweep_due("2026-12-14T06:00:00", 24, self.NOW) is False
+
+
+class TestSweepStatePersistence:
+    """The stamp has to round-trip through data/games.json, or every run sweeps."""
+
+    def test_payload_carries_the_stamp(self) -> None:
+        payload = json.loads(
+            generate_json_payload(
+                [_event("id-1")], scores_checked="2026-12-14T06:00:00+00:00"
+            )
+        )
+        assert payload["scoresChecked"] == "2026-12-14T06:00:00+00:00"
+
+    def test_stamp_change_alone_is_written(self, tmp_path: Path) -> None:
+        path = tmp_path / "games.json"
+        before = generate_json_payload(
+            [_event("id-1")], scores_checked="2026-12-13T06:00:00+00:00"
+        )
+        after = generate_json_payload(
+            [_event("id-1")], scores_checked="2026-12-14T06:00:00+00:00"
+        )
+        path.write_text(before, encoding="utf-8")
+
+        assert _schedule_unchanged(path, after) is False
+
+    def test_identical_documents_are_unchanged(self, tmp_path: Path) -> None:
+        path = tmp_path / "games.json"
+        payload = generate_json_payload(
+            [_event("id-1")], scores_checked="2026-12-14T06:00:00+00:00"
+        )
+        path.write_text(payload, encoding="utf-8")
+
+        assert _schedule_unchanged(path, payload) is True
+
+    def test_previous_state_reads_published_scores(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        path = tmp_path / "games.json"
+        path.write_text(
+            generate_json_payload(
+                [_event("id-1"), _event("id-2")],
+                {"id-1": {"home": 88, "away": 64}},
+                "2026-12-14T06:00:00+00:00",
+            ),
+            encoding="utf-8",
+        )
+        monkeypatch.setattr("central_f10.data_importer.GAMES_JSON", path)
+
+        scores, checked = load_previous_state()
+
+        assert scores == {"id-1": {"home": 88, "away": 64}}
+        assert checked == "2026-12-14T06:00:00+00:00"
+
+    def test_previous_state_without_a_file_sweeps(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        monkeypatch.setattr(
+            "central_f10.data_importer.GAMES_JSON", tmp_path / "missing.json"
+        )
+        assert load_previous_state() == ({}, None)

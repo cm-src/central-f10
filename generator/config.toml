@@ -56,6 +56,11 @@
 # run. Turn it off to stop the extra page fetches entirely.
 [results]
 enabled = true
+# Look published scores up again at most this often (hours). Between sweeps the
+# scores in data/games.json are reused, so Profixio sees one request per game per
+# day instead of one per game per run. `uv run app.py --refresh-scores` forces a
+# sweep for the rare correction that lands later.
+sweep_hours = 24
 
 [proxy]
 base_url = ""

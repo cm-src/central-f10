@@ -21,6 +21,11 @@ class ResultsConfig(BaseModel):
 
     enabled: bool = False
 
+    # A known score is re-checked at most this often. Scores arrive hours after
+    # the final whistle and are occasionally corrected, so once a day is enough;
+    # between sweeps the published score is reused without touching Profixio.
+    sweep_hours: int = 24
+
 
 class ProxyConfig(BaseModel):
     """Optional caching proxy in front of the ICS feeds.
