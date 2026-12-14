@@ -5,6 +5,11 @@ on:
     # 05:00, 17:00, 20:00, 23:00 UTC = 06:00, 18:00, 21:00, 00:00 CET (Stockholm winter time)
     - cron: '0 5,17,20,23 * * *'
   workflow_dispatch:
+    inputs:
+      refresh_scores:
+        description: "Look every played game up again, ignoring published scores"
+        type: boolean
+        default: false
   push:
     branches:
       - main
@@ -53,7 +58,12 @@ jobs:
           CALENDAR_PROXY_URL: ${{ vars.CALENDAR_PROXY_URL }}
           # Bearer token for that proxy.
           CALENDAR_PROXY_TOKEN: ${{ secrets.CALENDAR_PROXY_TOKEN }}
-        run: uv run app.py
+          # Manual runs may ignore the published scores (rare corrections).
+          REFRESH_SCORES: ${{ inputs.refresh_scores }}
+        run: |
+          flag=""
+          if [ "$REFRESH_SCORES" = "true" ]; then flag="--refresh-scores"; fi
+          uv run app.py $flag
 
       - name: Commit and push changes
         run: |
