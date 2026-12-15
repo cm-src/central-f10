@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T18:01:58.281681+00:00",
+  "updated": "2026-12-15T13:05:20.691094+00:00",
   "timezone": "Europe/Stockholm",
   "scoresChecked": "2026-12-14T18:01:58.281539+00:00",
   "games": [
@@ -589,7 +589,11 @@
       "location": "Liljeholmshallen",
       "start": "2026-12-14T18:45:00+01:00",
       "end": "2026-12-14T20:15:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731274"
+      "url": "https://www.profixio.com/app/leagueid27811/match/32731274",
+      "score": {
+        "home": 71,
+        "away": 74
+      }
     },
     {
       "id": "pro-mce-32731458",
