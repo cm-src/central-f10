@@ -23,6 +23,7 @@ from central_f10.data_importer import (
     collect_scores,
     generate_json_payload,
     load_previous_state,
+    normalize_match_url,
     parse_score,
     resolve_proxy_base_url,
     sweep_due,
@@ -346,6 +347,39 @@ class TestResultsInPayload:
     def test_payload_without_scores_is_unchanged(self) -> None:
         payload = json.loads(generate_json_payload([_event("id-1")]))
         assert "score" not in payload["games"][0]
+
+
+class TestNormalizeMatchUrl:
+    """The ICS links the legacy match route; the site must link the current one."""
+
+    @pytest.mark.parametrize(
+        ("raw", "expected"),
+        [
+            (
+                "https://www.profixio.com/app/leagueid27811/match/32731460",
+                "https://www.profixio.com/app/lx/match/32731460",
+            ),
+            (
+                "https://profixio.com/app/leagueid1/match/2?utm=x",
+                "https://www.profixio.com/app/lx/match/2",
+            ),
+            (
+                "https://www.profixio.com/app/lx/match/32731460",
+                "https://www.profixio.com/app/lx/match/32731460",
+            ),
+            (
+                "https://www.profixio.com/app/leagueid27811/match/32731460/live",
+                "https://www.profixio.com/app/leagueid27811/match/32731460/live",
+            ),
+            (
+                "https://example.com/cup/2026/result/match/7",
+                "https://example.com/cup/2026/result/match/7",
+            ),
+            ("", ""),
+        ],
+    )
+    def test_normalize(self, raw: str, expected: str) -> None:
+        assert normalize_match_url(raw) == expected
 
 
 class TestMatchScoreRefresh:

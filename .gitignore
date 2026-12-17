@@ -49,4 +49,5 @@ generator/cache/
 
 # Local development
 .worktrees/
+scripts/
 /CLAUDE.md

@@ -297,6 +297,35 @@ def _is_valid_ics_content(content: bytes) -> bool:
         return False
 
 
+# Profixio's ICS export still links matches on the legacy route
+# (/app/leagueid<n>/match/<matchid>), which renders the bare game report. The
+# team schedule and everything a parent clicks on lives at /app/lx/match/<id>.
+#
+# Rewriting happens only when a document is published, never on the event
+# itself: score lookups fetch that same URL through the caching proxy, whose
+# match route allowlists the legacy path only. The event therefore keeps the
+# feed URL and every published URL points at the current match page.
+_LEGACY_MATCH_URL = re.compile(
+    r"^https?://(?:www\.)?profixio\.com/app/leagueid\d+/match/(\d+)/?(?:[?#].*)?$"
+)
+
+
+def normalize_match_url(url: str) -> str:
+    """Point Profixio match links at the current match page.
+
+    Args:
+        url: Match URL as delivered by the feed.
+
+    Returns:
+        The /app/lx/match/<id> form for Profixio league matches, else the URL
+        unchanged.
+    """
+    match = _LEGACY_MATCH_URL.match(url)
+    if not match:
+        return url
+    return f"https://www.profixio.com/app/lx/match/{match.group(1)}"
+
+
 def read_ical(ics_file: Path, entry: IcsFileEntry) -> list[GameEvent]:
     """Parse ICS file and return validated events.
 
@@ -631,7 +660,7 @@ def generate_json_payload(
                 "location": event.location,
                 "start": format_swedish_time(event.starttm),
                 "end": format_swedish_time(event.endtm),
-                "url": event.url,
+                "url": normalize_match_url(event.url),
                 **(
                     {"score": scores[event.gameid]}
                     if scores and event.gameid in scores
@@ -668,7 +697,7 @@ def generate_tsv_payload(events: list[GameEvent]) -> str:
         start_str = start_local.strftime("%Y-%m-%d %H:%M") if start_local else ""
         end_str = end_local.strftime("%Y-%m-%d %H:%M") if end_local else ""
         lines.append(
-            f"{_escape_tsv(event.team)}\t{_escape_tsv(event.game)}\t{_escape_tsv(event.location)}\t{start_str}\t{end_str}\t{_escape_tsv(event.url)}"
+            f"{_escape_tsv(event.team)}\t{_escape_tsv(event.game)}\t{_escape_tsv(event.location)}\t{start_str}\t{end_str}\t{_escape_tsv(normalize_match_url(event.url))}"
         )
 
     return "\n".join(lines) + "\n"
@@ -703,7 +732,7 @@ def generate_ics_payload(events: list[GameEvent]) -> bytes:
         cal_event.add("dtstart", event.starttm)
         cal_event.add("dtend", event.endtm)
         if event.url:
-            cal_event.add("url", event.url)
+            cal_event.add("url", normalize_match_url(event.url))
         cal.add_component(cal_event)
 
     return cal.to_ical()

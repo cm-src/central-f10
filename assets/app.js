@@ -652,22 +652,12 @@
     }
     updateDownloadsTitle();
 
-    // Resolve the hero first: the list then omits the match it features, so the
-    // same fixture is never shown twice on one screen.
+    // Resolve the hero, then list every match: the schedule is the complete
+    // answer to "when do we play", so the upcoming fixture the hero features
+    // stays in it too.
     renderNextMatch();
 
-    const rows = nextMatchGame
-      ? filtered.filter(game => game.id !== nextMatchGame.id)
-      : filtered;
-
-    if (rows.length === 0) {
-      // Only the featured match was left: say so instead of an empty list.
-      gamesContainer.innerHTML = '<p class="list-note">Det var alla kommande matcher.</p>';
-      updateLiveState();
-      syncUrl();
-      return;
-    }
-
+    const rows = filtered;
     // Render HTML
     gamesContainer.innerHTML = [...groupByDay(rows)]
       .map(([date, games]) => renderDayGroup(date, games))

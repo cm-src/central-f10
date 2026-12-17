@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-17T11:20:27.494365+00:00",
+  "updated": "2026-12-17T19:51:00.819313+00:00",
   "timezone": "Europe/Stockholm",
-  "scoresChecked": "2026-12-17T11:20:27.494164+00:00",
+  "scoresChecked": "2026-12-17T19:51:00.818971+00:00",
   "games": [
     {
       "id": "pro-mce-32730956",
@@ -13,7 +13,7 @@
       "location": "Gärdeshallen",
       "start": "2026-09-12T13:45:00+02:00",
       "end": "2026-09-12T15:15:00+02:00",
-      "url": "https://www.profixio.com/app/leagueid27812/match/32730956",
+      "url": "https://www.profixio.com/app/lx/match/32730956",
       "score": {
         "home": 81,
         "away": 58
@@ -29,7 +29,7 @@
       "location": "Gärdeshallen",
       "start": "2026-09-12T15:30:00+02:00",
       "end": "2026-09-12T17:00:00+02:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731571",
+      "url": "https://www.profixio.com/app/lx/match/32731571",
       "score": {
         "home": 63,
         "away": 60
@@ -45,7 +45,7 @@
       "location": "Vinstahallen 2 Bana 1",
       "start": "2026-09-12T17:00:00+02:00",
       "end": "2026-09-12T18:30:00+02:00",
-      "url": "https://www.profixio.com/app/leagueid27812/match/32731361",
+      "url": "https://www.profixio.com/app/lx/match/32731361",
       "score": {
         "home": 67,
         "away": 84
@@ -61,7 +61,7 @@
       "location": "Gärdeshallen",
       "start": "2026-09-13T12:00:00+02:00",
       "end": "2026-09-13T13:30:00+02:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731500",
+      "url": "https://www.profixio.com/app/lx/match/32731500",
       "score": {
         "home": 50,
         "away": 60
@@ -77,7 +77,7 @@
       "location": "Enskedehallen L",
       "start": "2026-09-14T19:15:00+02:00",
       "end": "2026-09-14T20:45:00+02:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731262",
+      "url": "https://www.profixio.com/app/lx/match/32731262",
       "score": {
         "home": 66,
         "away": 83
@@ -93,7 +93,7 @@
       "location": "Hagsätrahallen",
       "start": "2026-09-18T20:00:00+02:00",
       "end": "2026-09-18T21:30:00+02:00",
-      "url": "https://www.profixio.com/app/leagueid27812/match/32730958",
+      "url": "https://www.profixio.com/app/lx/match/32730958",
       "score": {
         "home": 100,
         "away": 40
@@ -109,7 +109,7 @@
       "location": "Gärdeshallen",
       "start": "2026-09-20T14:30:00+02:00",
       "end": "2026-09-20T16:00:00+02:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731505",
+      "url": "https://www.profixio.com/app/lx/match/32731505",
       "score": {
         "home": 44,
         "away": 96
@@ -125,7 +125,7 @@
       "location": "Rissne Sph (Grönkullaskolan)",
       "start": "2026-09-26T14:30:00+02:00",
       "end": "2026-09-26T16:00:00+02:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731581",
+      "url": "https://www.profixio.com/app/lx/match/32731581",
       "score": {
         "home": 71,
         "away": 61
@@ -141,7 +141,7 @@
       "location": "Gärdeshallen",
       "start": "2026-09-26T16:45:00+02:00",
       "end": "2026-09-26T18:15:00+02:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731284",
+      "url": "https://www.profixio.com/app/lx/match/32731284",
       "score": {
         "home": 53,
         "away": 55
@@ -157,7 +157,7 @@
       "location": "Tellusborgshallarna 3",
       "start": "2026-09-27T17:15:00+02:00",
       "end": "2026-09-27T18:45:00+02:00",
-      "url": "https://www.profixio.com/app/leagueid27812/match/32731370",
+      "url": "https://www.profixio.com/app/lx/match/32731370",
       "score": {
         "home": 70,
         "away": 65
@@ -173,7 +173,7 @@
       "location": "Hagsätrahallen",
       "start": "2026-10-03T13:45:00+02:00",
       "end": "2026-10-03T15:15:00+02:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32757242",
+      "url": "https://www.profixio.com/app/lx/match/32757242",
       "score": {
         "home": 57,
         "away": 59
@@ -189,7 +189,7 @@
       "location": "Rosenborgsskolan",
       "start": "2026-10-03T14:00:00+02:00",
       "end": "2026-10-03T15:30:00+02:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731291",
+      "url": "https://www.profixio.com/app/lx/match/32731291",
       "score": {
         "home": 67,
         "away": 49
@@ -205,7 +205,7 @@
       "location": "Gärdeshallen",
       "start": "2026-10-03T17:00:00+02:00",
       "end": "2026-10-03T18:30:00+02:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731585",
+      "url": "https://www.profixio.com/app/lx/match/32731585",
       "score": {
         "home": 55,
         "away": 68
@@ -221,7 +221,7 @@
       "location": "Forellhallen",
       "start": "2026-10-09T19:15:00+02:00",
       "end": "2026-10-09T20:45:00+02:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731587",
+      "url": "https://www.profixio.com/app/lx/match/32731587",
       "score": {
         "home": 37,
         "away": 80
@@ -237,7 +237,7 @@
       "location": "Gärdeshallen",
       "start": "2026-10-10T17:00:00+02:00",
       "end": "2026-10-10T18:30:00+02:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731513",
+      "url": "https://www.profixio.com/app/lx/match/32731513",
       "score": {
         "home": 78,
         "away": 63
@@ -253,7 +253,7 @@
       "location": "Gärdeshallen",
       "start": "2026-10-11T13:45:00+02:00",
       "end": "2026-10-11T15:15:00+02:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731353",
+      "url": "https://www.profixio.com/app/lx/match/32731353",
       "score": {
         "home": 112,
         "away": 32
@@ -269,7 +269,7 @@
       "location": "Enskedehallen L",
       "start": "2026-10-11T15:45:00+02:00",
       "end": "2026-10-11T17:15:00+02:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731591",
+      "url": "https://www.profixio.com/app/lx/match/32731591",
       "score": {
         "home": 62,
         "away": 73
@@ -285,7 +285,7 @@
       "location": "Forellhallen",
       "start": "2026-10-11T18:00:00+02:00",
       "end": "2026-10-11T19:30:00+02:00",
-      "url": "https://www.profixio.com/app/leagueid27812/match/32730984",
+      "url": "https://www.profixio.com/app/lx/match/32730984",
       "score": {
         "home": 81,
         "away": 72
@@ -301,7 +301,7 @@
       "location": "Grimsta sporthall (Vällingby)",
       "start": "2026-10-16T18:15:00+02:00",
       "end": "2026-10-16T19:45:00+02:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731357",
+      "url": "https://www.profixio.com/app/lx/match/32731357",
       "score": {
         "home": 56,
         "away": 59
@@ -317,7 +317,7 @@
       "location": "Thorildshallen",
       "start": "2026-10-17T12:00:00+02:00",
       "end": "2026-10-17T13:30:00+02:00",
-      "url": "https://www.profixio.com/app/leagueid27812/match/32731382",
+      "url": "https://www.profixio.com/app/lx/match/32731382",
       "score": {
         "home": 81,
         "away": 46
@@ -333,7 +333,7 @@
       "location": "Fribergahallen",
       "start": "2026-10-18T14:00:00+02:00",
       "end": "2026-10-18T15:30:00+02:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731518",
+      "url": "https://www.profixio.com/app/lx/match/32731518",
       "score": {
         "home": 86,
         "away": 67
@@ -349,7 +349,7 @@
       "location": "Farstahallen 4 (Farsta IP)",
       "start": "2026-11-08T15:15:00+01:00",
       "end": "2026-11-08T16:45:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731598",
+      "url": "https://www.profixio.com/app/lx/match/32731598",
       "score": {
         "home": 54,
         "away": 45
@@ -365,7 +365,7 @@
       "location": "Gärdeshallen",
       "start": "2026-11-08T17:30:00+01:00",
       "end": "2026-11-08T19:00:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731437",
+      "url": "https://www.profixio.com/app/lx/match/32731437",
       "score": {
         "home": 64,
         "away": 68
@@ -381,7 +381,7 @@
       "location": "Gärdeshallen",
       "start": "2026-11-15T14:00:00+01:00",
       "end": "2026-11-15T15:30:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27812/match/32731384",
+      "url": "https://www.profixio.com/app/lx/match/32731384",
       "score": {
         "home": 74,
         "away": 55
@@ -397,7 +397,7 @@
       "location": "Thorildshallen",
       "start": "2026-11-21T13:45:00+01:00",
       "end": "2026-11-21T15:15:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27812/match/32731389",
+      "url": "https://www.profixio.com/app/lx/match/32731389",
       "score": {
         "home": 36,
         "away": 79
@@ -413,7 +413,7 @@
       "location": "Nacka Sporthall",
       "start": "2026-11-21T14:00:00+01:00",
       "end": "2026-11-21T15:30:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731438",
+      "url": "https://www.profixio.com/app/lx/match/32731438",
       "score": {
         "home": 59,
         "away": 61
@@ -429,7 +429,7 @@
       "location": "Stora Mossen 2",
       "start": "2026-11-21T17:45:00+01:00",
       "end": "2026-11-21T19:15:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731534",
+      "url": "https://www.profixio.com/app/lx/match/32731534",
       "score": {
         "home": 85,
         "away": 42
@@ -445,7 +445,7 @@
       "location": "Gärdeshallen",
       "start": "2026-11-22T12:15:00+01:00",
       "end": "2026-11-22T13:45:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731524",
+      "url": "https://www.profixio.com/app/lx/match/32731524",
       "score": {
         "home": 61,
         "away": 75
@@ -461,7 +461,7 @@
       "location": "Thorildshallen",
       "start": "2026-11-29T12:30:00+01:00",
       "end": "2026-11-29T14:00:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731606",
+      "url": "https://www.profixio.com/app/lx/match/32731606",
       "score": {
         "home": 62,
         "away": 56
@@ -477,7 +477,7 @@
       "location": "Gärdeshallen",
       "start": "2026-11-29T13:30:00+01:00",
       "end": "2026-11-29T15:00:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27812/match/32731008",
+      "url": "https://www.profixio.com/app/lx/match/32731008",
       "score": {
         "home": 63,
         "away": 48
@@ -493,7 +493,7 @@
       "location": "Sollentuna Sporthall B",
       "start": "2026-11-29T17:00:00+01:00",
       "end": "2026-11-29T18:30:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731447",
+      "url": "https://www.profixio.com/app/lx/match/32731447",
       "score": {
         "home": 51,
         "away": 50
@@ -509,7 +509,7 @@
       "location": "Källängens skola",
       "start": "2026-11-29T18:15:00+01:00",
       "end": "2026-11-29T19:45:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731527",
+      "url": "https://www.profixio.com/app/lx/match/32731527",
       "score": {
         "home": 65,
         "away": 45
@@ -525,7 +525,7 @@
       "location": "Gärdeshallen",
       "start": "2026-12-05T15:30:00+01:00",
       "end": "2026-12-05T17:00:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731610",
+      "url": "https://www.profixio.com/app/lx/match/32731610",
       "score": {
         "home": 46,
         "away": 48
@@ -541,7 +541,7 @@
       "location": "Löthallen",
       "start": "2026-12-05T17:15:00+01:00",
       "end": "2026-12-05T18:45:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731531",
+      "url": "https://www.profixio.com/app/lx/match/32731531",
       "score": {
         "home": 63,
         "away": 45
@@ -557,7 +557,7 @@
       "location": "Kämpetorpshallen 2",
       "start": "2026-12-06T14:45:00+01:00",
       "end": "2026-12-06T16:15:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27812/match/32731016",
+      "url": "https://www.profixio.com/app/lx/match/32731016",
       "score": {
         "home": 40,
         "away": 129
@@ -573,7 +573,7 @@
       "location": "Vintervikens sph",
       "start": "2026-12-12T12:00:00+01:00",
       "end": "2026-12-12T13:30:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32781649",
+      "url": "https://www.profixio.com/app/lx/match/32781649",
       "score": {
         "home": 46,
         "away": 45
@@ -589,7 +589,7 @@
       "location": "Liljeholmshallen",
       "start": "2026-12-14T18:45:00+01:00",
       "end": "2026-12-14T20:15:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731274",
+      "url": "https://www.profixio.com/app/lx/match/32731274",
       "score": {
         "home": 71,
         "away": 74
@@ -605,7 +605,7 @@
       "location": "Tellusborgshallarna 3",
       "start": "2026-12-18T20:00:00+01:00",
       "end": "2026-12-18T21:30:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731458"
+      "url": "https://www.profixio.com/app/lx/match/32731458"
     },
     {
       "id": "pro-mce-32731460",
@@ -617,7 +617,7 @@
       "location": "Gärdeshallen",
       "start": "2026-12-19T16:30:00+01:00",
       "end": "2026-12-19T18:00:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731460"
+      "url": "https://www.profixio.com/app/lx/match/32731460"
     },
     {
       "id": "pro-mce-32731407",
@@ -629,7 +629,7 @@
       "location": "Ulvsunda A",
       "start": "2026-12-20T13:45:00+01:00",
       "end": "2026-12-20T15:15:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27812/match/32731407"
+      "url": "https://www.profixio.com/app/lx/match/32731407"
     },
     {
       "id": "pro-mce-32757251",
@@ -641,7 +641,7 @@
       "location": "Gärdeshallen",
       "start": "2027-01-10T16:45:00+01:00",
       "end": "2027-01-10T18:15:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32757251"
+      "url": "https://www.profixio.com/app/lx/match/32757251"
     },
     {
       "id": "pro-mce-32731622",
@@ -653,7 +653,7 @@
       "location": "Stuvstahallen",
       "start": "2027-01-10T18:00:00+01:00",
       "end": "2027-01-10T19:30:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731622"
+      "url": "https://www.profixio.com/app/lx/match/32731622"
     },
     {
       "id": "pro-mce-32731548",
@@ -665,7 +665,7 @@
       "location": "Hagsätrahallen",
       "start": "2027-01-15T20:00:00+01:00",
       "end": "2027-01-15T21:30:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731548"
+      "url": "https://www.profixio.com/app/lx/match/32731548"
     },
     {
       "id": "pro-mce-32730998",
@@ -677,7 +677,7 @@
       "location": "Konradsbergshallen",
       "start": "2027-01-17T17:15:00+01:00",
       "end": "2027-01-17T18:45:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27812/match/32730998"
+      "url": "https://www.profixio.com/app/lx/match/32730998"
     },
     {
       "id": "pro-mce-32731626",
@@ -689,7 +689,7 @@
       "location": "Gärdeshallen",
       "start": "2027-01-17T18:15:00+01:00",
       "end": "2027-01-17T19:45:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731626"
+      "url": "https://www.profixio.com/app/lx/match/32731626"
     },
     {
       "id": "pro-mce-32781640",
@@ -701,7 +701,7 @@
       "location": "Tellusborgshallarna 3",
       "start": "2027-01-22T18:15:00+01:00",
       "end": "2027-01-22T19:45:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32781640"
+      "url": "https://www.profixio.com/app/lx/match/32781640"
     },
     {
       "id": "pro-mce-32731032",
@@ -713,7 +713,7 @@
       "location": "Gärdeshallen",
       "start": "2027-01-23T13:45:00+01:00",
       "end": "2027-01-23T15:15:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27812/match/32731032"
+      "url": "https://www.profixio.com/app/lx/match/32731032"
     },
     {
       "id": "pro-mce-32731554",
@@ -725,7 +725,7 @@
       "location": "Enskedehallen L",
       "start": "2027-01-23T17:15:00+01:00",
       "end": "2027-01-23T18:45:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731554"
+      "url": "https://www.profixio.com/app/lx/match/32731554"
     },
     {
       "id": "pro-mce-32731419",
@@ -737,7 +737,7 @@
       "location": "Fribergahallen",
       "start": "2027-01-24T14:00:00+01:00",
       "end": "2027-01-24T15:30:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27812/match/32731419"
+      "url": "https://www.profixio.com/app/lx/match/32731419"
     },
     {
       "id": "pro-mce-32731036",
@@ -749,7 +749,7 @@
       "location": "Åkeshovshallen 2",
       "start": "2027-01-24T16:00:00+01:00",
       "end": "2027-01-24T17:30:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27812/match/32731036"
+      "url": "https://www.profixio.com/app/lx/match/32731036"
     },
     {
       "id": "pro-mce-32731423",
@@ -761,7 +761,7 @@
       "location": "Thorildshallen",
       "start": "2027-01-30T16:45:00+01:00",
       "end": "2027-01-30T18:15:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27812/match/32731423"
+      "url": "https://www.profixio.com/app/lx/match/32731423"
     },
     {
       "id": "pro-mce-32731632",
@@ -773,7 +773,7 @@
       "location": "Hagsätrahallen",
       "start": "2027-01-30T17:00:00+01:00",
       "end": "2027-01-30T18:30:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731632"
+      "url": "https://www.profixio.com/app/lx/match/32731632"
     },
     {
       "id": "pro-mce-32731475",
@@ -785,7 +785,7 @@
       "location": "Enskedehallen L",
       "start": "2027-01-31T12:00:00+01:00",
       "end": "2027-01-31T13:30:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731475"
+      "url": "https://www.profixio.com/app/lx/match/32731475"
     },
     {
       "id": "pro-mce-32731480",
@@ -797,7 +797,7 @@
       "location": "Gärdeshallen",
       "start": "2027-02-06T17:00:00+01:00",
       "end": "2027-02-06T18:30:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731480"
+      "url": "https://www.profixio.com/app/lx/match/32731480"
     },
     {
       "id": "pro-mce-32731427",
@@ -809,7 +809,7 @@
       "location": "Tellusborgshallarna 2",
       "start": "2027-02-07T12:15:00+01:00",
       "end": "2027-02-07T13:45:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27812/match/32731427"
+      "url": "https://www.profixio.com/app/lx/match/32731427"
     },
     {
       "id": "pro-mce-32731562",
@@ -821,7 +821,7 @@
       "location": "Åkeshovshallen 2",
       "start": "2027-02-07T13:45:00+01:00",
       "end": "2027-02-07T15:15:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731562"
+      "url": "https://www.profixio.com/app/lx/match/32731562"
     },
     {
       "id": "pro-mce-32731566",
@@ -833,7 +833,7 @@
       "location": "Gärdeshallen",
       "start": "2027-02-20T17:15:00+01:00",
       "end": "2027-02-20T18:45:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731566"
+      "url": "https://www.profixio.com/app/lx/match/32731566"
     },
     {
       "id": "pro-mce-32731640",
@@ -845,7 +845,7 @@
       "location": "Brandbergshallen",
       "start": "2027-02-21T16:15:00+01:00",
       "end": "2027-02-21T17:45:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731640"
+      "url": "https://www.profixio.com/app/lx/match/32731640"
     },
     {
       "id": "pro-mce-32731432",
@@ -857,7 +857,7 @@
       "location": "Gärdeshallen",
       "start": "2027-02-21T17:30:00+01:00",
       "end": "2027-02-21T19:00:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27812/match/32731432"
+      "url": "https://www.profixio.com/app/lx/match/32731432"
     },
     {
       "id": "pro-mce-32731044",
@@ -869,7 +869,7 @@
       "location": "Rosenborgsskolan",
       "start": "2027-03-20T10:00:00+01:00",
       "end": "2027-03-20T11:30:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27812/match/32731044"
+      "url": "https://www.profixio.com/app/lx/match/32731044"
     },
     {
       "id": "pro-mce-32731057",
@@ -881,7 +881,7 @@
       "location": "Thorildshallen",
       "start": "2027-03-21T14:15:00+01:00",
       "end": "2027-03-21T15:45:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27812/match/32731057"
+      "url": "https://www.profixio.com/app/lx/match/32731057"
     },
     {
       "id": "pro-mce-32731496",
@@ -893,7 +893,7 @@
       "location": "Gärdeshallen",
       "start": "2027-03-21T17:15:00+01:00",
       "end": "2027-03-21T18:45:00+01:00",
-      "url": "https://www.profixio.com/app/leagueid27811/match/32731496"
+      "url": "https://www.profixio.com/app/lx/match/32731496"
     }
   ]
 }

@@ -17,8 +17,11 @@ from central_f10.data_importer import (
     format_swedish_time,
     generate_all,
     generate_ics,
+    generate_ics_payload,
     generate_json,
+    generate_json_payload,
     generate_tsv,
+    generate_tsv_payload,
     read_ical,
     to_swedish_time,
 )
@@ -419,6 +422,80 @@ class TestReadIcal:
         events = read_ical(ics_file, entry=entry)
 
         assert events[0].gameid == "pro-mce-test123"
+
+    def test_keeps_feed_url_for_score_lookups(
+        self,
+        temp_dir: Path,
+        minimal_team_meta: dict,
+    ) -> None:
+        """read_ical keeps the feed URL: the proxy allowlists the legacy path."""
+        ics_content = b"""BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Profixio//EN
+BEGIN:VEVENT
+UID:pro-mce-32731460
+DTSTART:20261219T153000Z
+DTEND:20261219T170000Z
+SUMMARY:Central Vinr\xc3\xb6d - Norrk\xc3\xb6ping Dolphins
+LOCATION:G\xc3\xa4rdeshallen
+URL:https://www.profixio.com/app/leagueid27811/match/32731460
+END:VEVENT
+END:VCALENDAR
+"""
+        ics_file = temp_dir / "test.ics"
+        ics_file.write_bytes(ics_content)
+
+        entry = IcsFileEntry(
+            url="https://profixio.com/calendar.ics",
+            filename="test.ics",
+            **minimal_team_meta,
+        )
+        events = read_ical(ics_file, entry=entry)
+
+        assert (
+            events[0].url == "https://www.profixio.com/app/leagueid27811/match/32731460"
+        )
+
+    def test_publishes_current_match_url(
+        self,
+        temp_dir: Path,
+        minimal_team_meta: dict,
+    ) -> None:
+        """json, TSV and ICS all link /app/lx/match/<id>, not the feed route."""
+        ics_content = b"""BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Profixio//EN
+BEGIN:VEVENT
+UID:pro-mce-32731460
+DTSTART:20261219T153000Z
+DTEND:20261219T170000Z
+SUMMARY:Central Vinr\xc3\xb6d - Norrk\xc3\xb6ping Dolphins
+LOCATION:G\xc3\xa4rdeshallen
+URL:https://www.profixio.com/app/leagueid27811/match/32731460
+END:VEVENT
+END:VCALENDAR
+"""
+        ics_file = temp_dir / "test.ics"
+        ics_file.write_bytes(ics_content)
+        entry = IcsFileEntry(
+            url="https://profixio.com/calendar.ics",
+            filename="test.ics",
+            **minimal_team_meta,
+        )
+        events = read_ical(ics_file, entry=entry)
+        published = "https://www.profixio.com/app/lx/match/32731460"
+        legacy = "https://www.profixio.com/app/leagueid27811/match/32731460"
+
+        payload = json.loads(generate_json_payload(events))
+        assert payload["games"][0]["url"] == published
+
+        tsv = generate_tsv_payload(events)
+        assert published in tsv
+        assert legacy not in tsv
+
+        ical = generate_ics_payload(events).decode()
+        assert published in ical
+        assert legacy not in ical
 
     def test_synthesizes_cupmanager_url(
         self,
