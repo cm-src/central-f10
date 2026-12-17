@@ -796,12 +796,57 @@ body {
   box-shadow: var(--shadow-sm);
 }
 
+.downloads-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-md);
+}
+
 .downloads-title {
   font-family: var(--font-display);
   font-size: 16px;
   font-weight: 600;
   color: var(--text-2);
-  margin-bottom: var(--spacing-md);
+}
+
+/* The (i) beside the export heading: a disclosure, not a hover tooltip, so it
+   works on touch and for keyboard users. */
+.info-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  background-color: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  color: var(--text-2);
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.info-toggle:hover,
+.info-toggle[aria-expanded="true"] {
+  background-color: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+
+.info-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.downloads-info {
+  margin: 0 0 var(--spacing-md);
+  padding: var(--spacing-md);
+  background-color: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-2);
 }
 
 .downloads-links {
@@ -1406,7 +1451,8 @@ html.dark-mode .live-dot {
 .btn-social:focus-visible,
 .btn-theme-toggle:focus-visible,
 .btn-clear:focus-visible,
-.download-link:focus-visible {
+.download-link:focus-visible,
+.info-toggle:focus-visible {
   outline: 2px solid var(--berry);
   outline-offset: 2px;
 }

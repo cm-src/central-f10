@@ -301,6 +301,22 @@
       downloadIcsBtn.addEventListener('click', handleDownloadIcs);
     }
 
+    const downloadsInfoToggle = document.getElementById('downloadsInfoToggle');
+    const downloadsInfo = document.getElementById('downloadsInfo');
+    if (downloadsInfoToggle && downloadsInfo) {
+      const setInfo = (open) => {
+        downloadsInfo.hidden = !open;
+        downloadsInfoToggle.setAttribute('aria-expanded', String(open));
+      };
+      downloadsInfoToggle.addEventListener('click', () => setInfo(downloadsInfo.hidden));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !downloadsInfo.hidden) {
+          setInfo(false);
+          downloadsInfoToggle.focus();
+        }
+      });
+    }
+
     // Check chip overflow for landscape mode fade indicator
     checkChipOverflow();
     let resizeRaf = 0;
