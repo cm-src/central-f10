@@ -31,7 +31,7 @@
   const sectionHeader = document.querySelector('.section-header');
   const downloadsSection = document.querySelector('.downloads-section');
   const downloadsTitle = document.getElementById('downloadsTitle');
-  const downloadsHint = document.getElementById('downloadsHint');
+  const downloadsInfoScope = document.getElementById('downloadsInfoScope');
   const downloadTsvBtn = document.getElementById('downloadTsv');
   const downloadIcsBtn = document.getElementById('downloadIcs');
   const themeToggle = document.getElementById('themeToggle');
@@ -1060,7 +1060,7 @@
    *
    * They export the *current view*, not the whole season — a distinction the old
    * "Ladda ner alla matcher" heading actively contradicted whenever a filter or
-   * the Kommande toggle was active.
+   * the Kommande toggle was active. The scope is stated once, in the info panel.
    */
   function updateDownloadsTitle() {
     if (!downloadsTitle) return;
@@ -1077,8 +1077,8 @@
     }
 
     downloadsTitle.textContent = count === 1 ? 'Ladda ner 1 match' : `Ladda ner ${count} matcher`;
-    if (downloadsHint) {
-      downloadsHint.textContent = `${scope.join(' · ')} — välj format: Excel/TSV eller kalenderfil (ICS)`;
+    if (downloadsInfoScope) {
+      downloadsInfoScope.textContent = scope.join(' · ');
     }
     if (downloadTsvBtn) {
       downloadTsvBtn.title = `Excel/TSV (kalkylblad) med ${plural} som visas`;

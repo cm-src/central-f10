@@ -2200,11 +2200,10 @@ html.dark-mode .result-chip.is-win {
   }
 }
 
-/* Export scope: what the buttons will actually contain. */
-.downloads-hint {
-  margin: -4px 0 var(--spacing-md);
-  font-size: 13px;
-  color: var(--text-2);
+/* Export scope: the first word of the info panel states which view is exported. */
+.downloads-info-scope {
+  font-weight: 600;
+  color: var(--text-1);
 }
 
 /* Very narrow phones (≤380px): the team select and the date toggle share a row,

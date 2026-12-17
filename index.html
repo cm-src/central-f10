@@ -31,9 +31,9 @@
        with zero CLS (font-display: optional in styles.css). -->
   <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/inter-latin.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/outfit-latin.woff2" crossorigin>
-  <link rel="stylesheet" href="./assets/styles.css?v=20261248">
+  <link rel="stylesheet" href="./assets/styles.css?v=20261249">
   <!-- Sets the theme class before first paint (CSP: no inline scripts). -->
-  <script src="./assets/theme-init.js?v=20261248"></script>
+  <script src="./assets/theme-init.js?v=20261249"></script>
 </head>
 <body>
   <!-- First Tab press lands here instead of walking the header on every visit -->
@@ -136,12 +136,12 @@
           </button>
         </div>
         <p class="downloads-info" id="downloadsInfo" hidden>
-          Filerna innehåller exakt de matcher som listas just nu — samma lagval, sökord och
+          <strong class="downloads-info-scope" id="downloadsInfoScope">Kommande matcher</strong> —
+          filerna innehåller exakt de matcher som listas just nu, med samma lagval, sökord och
           datumfilter. Varje match får lag, match, tid, hall och en länk till matchen hos Profixio.
           Excel/TSV öppnas i Excel eller Google Kalkylark; Kalender (ICS) importeras i
           Google Kalender, Outlook eller Apple Kalender.
         </p>
-        <p class="downloads-hint" id="downloadsHint">Excel/TSV eller kalenderfil (ICS)</p>
         <div class="downloads-links">
           <button class="download-link" id="downloadTsv" type="button" title="Excel/TSV med matcherna som visas">
             <svg class="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
@@ -192,6 +192,6 @@
     </form>
   </dialog>
 
-  <script src="./assets/app.js?v=20261248"></script>
+  <script src="./assets/app.js?v=20261249"></script>
 </body>
 </html>
