@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18T20:53:54.820137+00:00",
+  "updated": "2026-12-19T19:59:17.441089+00:00",
   "timezone": "Europe/Stockholm",
   "scoresChecked": "2026-12-18T20:53:54.819971+00:00",
   "games": [
@@ -621,7 +621,11 @@
       "location": "Gärdeshallen",
       "start": "2026-12-19T16:30:00+01:00",
       "end": "2026-12-19T18:00:00+01:00",
-      "url": "https://www.profixio.com/app/lx/match/32731460"
+      "url": "https://www.profixio.com/app/lx/match/32731460",
+      "score": {
+        "home": 63,
+        "away": 74
+      }
     },
     {
       "id": "pro-mce-32731407",
